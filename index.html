@@ -353,15 +353,15 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
   <section class="panel top" id="topPanel">
     <div class="chart-head" style="margin-bottom:12px">
       <h2 style="margin:0;font-size:22px">Top stories</h2>
-      <div class="tabs" id="topTabs" role="tablist"><button data-cat="All" class="on">All</button><button data-cat="Business">Business</button><button data-cat="Tech">Tech</button><button data-cat="AI">AI</button><button data-cat="Politics">Politics</button></div>
+      <div class="tabs" id="topTabs" role="tablist"><button data-cat="All" class="on">All</button><button data-cat="Bitcoin">Bitcoin</button><button data-cat="Crypto">Crypto</button><button data-cat="Macro">Macro</button></div>
     </div>
     <div class="top-grid" id="topGrid"><p class="hz-empty">Loading top stories…</p></div>
     <ol class="top-more" id="topMore"></ol>
   </section>
   <div class="hz-chips" id="hzChips" aria-label="Sources"></div>
   <section class="hz-cols">
-    <div class="panel hz-col"><div class="hz-colhead"><h2>Bitcoin</h2><span class="src" id="hzN-btc"></span></div><ol class="hz-list" id="hz-btc"><li class="hz-empty">Loading…</li></ol></div>
-    <div class="panel hz-col"><div class="hz-colhead"><h2>Macro &amp; politics</h2><span class="src" id="hzN-macro"></span></div><ol class="hz-list" id="hz-macro"><li class="hz-empty">Loading…</li></ol></div>
+    <div class="panel hz-col"><div class="hz-colhead"><h2>Bitcoin &amp; crypto</h2><span class="src" id="hzN-btc"></span></div><ol class="hz-list" id="hz-btc"><li class="hz-empty">Loading…</li></ol></div>
+    <div class="panel hz-col"><div class="hz-colhead"><h2>Macro economy</h2><span class="src" id="hzN-macro"></span></div><ol class="hz-list" id="hz-macro"><li class="hz-empty">Loading…</li></ol></div>
     <div class="panel hz-col"><div class="hz-colhead"><h2>Central banks</h2><span class="src" id="hzN-cb"></span></div><ol class="hz-list" id="hz-cb"><li class="hz-empty">Loading…</li></ol></div>
   </section>
   <section class="panel whale" id="whalePanel">
@@ -376,7 +376,7 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
     <div class="wsum" id="wSum"></div>
     <div class="scroll"><table class="wtab"><thead><tr><th class="wc-t">Time</th><th class="wc-a">Amount</th><th class="wc-w">What happened</th><th class="wc-d"></th></tr></thead><tbody id="wList"><tr><td colspan="4" class="hz-empty">Watching for large transactions…</td></tr></tbody></table></div>
   </section>
-  <footer>News refreshes every 5 minutes, gauges every minute. Bitcoin: CoinDesk, The Block, Bitcoin Magazine, Blockworks (RSS via rss2json). Macro: GDELT search across Reuters, AP, CNBC, FT, Bloomberg, WSJ, BBC. Central banks: Federal Reserve and ECB press releases. Top stories: BBC, CNBC, The Verge, Ars Technica, MIT Technology Review, The Guardian, Politico. Gauges: Binance, alternative.me, mempool.space. Network & cycle: mempool.space (hashrate, difficulty), Binance/Bybit futures (funding, open interest), daily candles (Mayer Multiple). Headlines open the original article; some outlets are paywalled.</footer>
+  <footer>News refreshes every 5 minutes, gauges every minute. Bitcoin &amp; crypto: CoinDesk, The Block, Bitcoin Magazine, Blockworks, Decrypt, Cointelegraph (RSS via rss2json). Macro: CNBC Economy, plus economy stories from CNBC and BBC Business, and a GDELT search across Reuters, AP, CNBC, FT, Bloomberg, WSJ, BBC. Central banks: Federal Reserve and ECB press releases. Only crypto, bitcoin and macro-economic stories are shown. Gauges: Binance, alternative.me, mempool.space. Network & cycle: mempool.space (hashrate, difficulty), Binance/Bybit futures (funding, open interest), daily candles (Mayer Multiple). Headlines open the original article; some outlets are paywalled.</footer>
 </div>
 </div>
 
@@ -757,19 +757,14 @@ const HZ_SOURCES = [
   {id:'gdelt', name:'Global press (GDELT)', col:'macro'},
   {id:'fed', name:'Federal Reserve', col:'cb', rss:'https://www.federalreserve.gov/feeds/press_all.xml'},
   {id:'ecb', name:'ECB', col:'cb', rss:'https://www.ecb.europa.eu/rss/press.html'},
-  // Top stories
-  {id:'bbcbiz', name:'BBC Business', col:'top', cat:'Business', rss:'https://feeds.bbci.co.uk/news/business/rss.xml'},
-  {id:'cnbc', name:'CNBC', col:'top', cat:'Business', rss:'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114'},
-  {id:'bbctech', name:'BBC Technology', col:'top', cat:'Tech', rss:'https://feeds.bbci.co.uk/news/technology/rss.xml'},
-  {id:'verge', name:'The Verge', col:'top', cat:'Tech', rss:'https://www.theverge.com/rss/index.xml'},
-  {id:'ars', name:'Ars Technica', col:'top', cat:'Tech', rss:'https://feeds.arstechnica.com/arstechnica/index'},
-  {id:'mittr', name:'MIT Technology Review', col:'top', cat:'AI', rss:'https://www.technologyreview.com/topic/artificial-intelligence/feed'},
-  {id:'vergeai', name:'The Verge AI', col:'top', cat:'AI', rss:'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml'},
-  {id:'bbcworld', name:'BBC World', col:'top', cat:'Politics', rss:'https://feeds.bbci.co.uk/news/world/rss.xml'},
-  {id:'guardian', name:'The Guardian World', col:'top', cat:'Politics', rss:'https://www.theguardian.com/world/rss'},
-  {id:'politico', name:'Politico', col:'top', cat:'Politics', rss:'https://rss.politico.com/politics-news.xml'}
+  // Top stories: crypto + macro only
+  {id:'decrypt', name:'Decrypt', col:'top', cat:'Crypto', rss:'https://decrypt.co/feed'},
+  {id:'ctg', name:'Cointelegraph', col:'top', cat:'Crypto', rss:'https://cointelegraph.com/rss'},
+  {id:'cnbceco', name:'CNBC Economy', col:'top', cat:'Macro', rss:'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258'},
+  {id:'cnbc', name:'CNBC', col:'top', cat:'Macro', macroOnly:true, rss:'https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114'},
+  {id:'bbcbiz', name:'BBC Business', col:'top', cat:'Macro', macroOnly:true, rss:'https://feeds.bbci.co.uk/news/business/rss.xml'}
 ];
-const GDELT_Q = '("federal reserve" OR ecb OR inflation OR "interest rates" OR tariffs OR recession OR "central bank" OR bitcoin OR treasury OR sanctions) '
+const GDELT_Q = '("federal reserve" OR ecb OR inflation OR "interest rates" OR tariffs OR recession OR "central bank" OR bitcoin OR "treasury yields" OR cpi OR "jobs report" OR gdp OR "rate cut") '
   + '(domain:reuters.com OR domain:apnews.com OR domain:cnbc.com OR domain:ft.com OR domain:bloomberg.com OR domain:wsj.com OR domain:bbc.co.uk OR domain:bbc.com) sourcelang:english';
 let hzItems = {}, hzOff = new Set(), hzSeen = new Set(), hzBusy = false, hzLast = 0, hzStarted = false;
 try { hzOff = new Set(JSON.parse(localStorage.getItem(KEY + '.hzOff') || '[]')); hzSeen = new Set(JSON.parse(localStorage.getItem(KEY + '.hzSeen') || '[]')); } catch(e){}
@@ -936,11 +931,14 @@ setInterval(() => { if (!$('viewHorizon').hidden && !document.hidden) netLoad(fa
 
 /* --- Top stories --- */
 let topCat = 'All'; try { topCat = localStorage.getItem(KEY + '.topCat') || 'All'; } catch(e){}
-const AI_RX = /\b(ai|a\.i\.|artificial intelligence|openai|anthropic|chatgpt|claude|gemini|llm|chatbot|nvidia|deepmind|machine learning)\b/i;
+if (!['All','Bitcoin','Crypto','Macro'].includes(topCat)) topCat = 'All';
+const BTC_RX = /\b(bitcoin|btc|satoshis?|sats|lightning network|saylor|microstrategy|halving|miners?|hashrate|blackrock'?s? ibit)\b/i;
+const MACRO_RX = /\b(fed|federal reserve|fomc|powell|ecb|lagarde|boj|bank of (england|japan)|central banks?|inflation|cpi|pce|interest rates?|rate (cut|hike)s?|yields?|treasur(y|ies)|bonds?|dollar|recession|gdp|jobs report|payrolls|unemployment|tariffs?|economy|economic|stimulus|liquidity|deficit|national debt|oil prices?|stock market|markets? (sell-?off|rally)|s&p 500|nasdaq|wall street)\b/i;
 function renderTop(q){
-  const all = HZ_SOURCES.filter(s => s.col === 'top').flatMap(s => (hzItems[s.id]?.items || []).map(i => ({...i, cat: i.cat || s.cat})));
-  // tag AI stories found in tech/business/politics feeds too
-  all.forEach(i => { i.cats = new Set([i.cat]); if (AI_RX.test(i.title)) i.cats.add('AI'); });
+  const all = HZ_SOURCES.filter(s => s.col === 'top' || s.col === 'btc').flatMap(s => (hzItems[s.id]?.items || [])
+    .filter(i => !s.macroOnly || MACRO_RX.test(i.title + ' ' + (i.desc || '').slice(0, 300)))
+    .map(i => { const cat = s.col === 'btc' || s.cat === 'Crypto' ? (BTC_RX.test(i.title) ? 'Bitcoin' : 'Crypto') : 'Macro';
+      return {...i, cat, cats: new Set([cat, ...(cat !== 'Macro' && MACRO_RX.test(i.title) ? ['Macro'] : []), ...(cat === 'Macro' && BTC_RX.test(i.title) ? ['Bitcoin'] : [])])}; }));
   // coverage: how many other outlets have a similar headline
   const toks = all.map(i => new Set(i.title.toLowerCase().split(/\W+/).filter(w => w.length > 4 && !STOP.has(w))));
   all.forEach((i, a) => { const seen = new Set(); all.forEach((o, b) => { if (a === b || o.name === i.name) return;
@@ -1699,7 +1697,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214195649';let busy=false;
+(function(){const BUILD='20261214200319';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
