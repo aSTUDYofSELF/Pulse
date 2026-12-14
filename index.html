@@ -155,7 +155,8 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .sales{margin-bottom:20px}.sales .stats{margin-bottom:0}.sales .net-row{margin-top:10px}.sales .net-row{border-color:#241c3d}.sales .net-row .stat{background:#15112a}
 .up{color:var(--up)}.down{color:var(--down)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
-#viewPulse>.grid{margin-bottom:20px}
+#viewPulse>.grid{margin-bottom:20px;grid-template-columns:minmax(0,1fr)}
+.modal .logp{width:min(440px,100%);max-height:92vh;overflow:auto}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
 #tv,#lc{height:560px;border-radius:8px;overflow:hidden;background:#000;position:relative}
 .tabs{display:flex;gap:4px;background:var(--field);border-radius:8px;padding:4px}
@@ -235,7 +236,6 @@ footer{color:var(--mute);font-size:13px;margin-top:20px}
 .badge{display:inline-block;padding:2px 8px;font-size:12px;font-weight:700}.badge.ok{background:rgba(129,199,132,.15);color:var(--up)}.badge.wait{background:rgba(227,179,65,.15);color:#e3b341}
 textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px ui-monospace,monospace}
 @media(max-width:900px){.grid{grid-template-columns:1fr}#tv,#lc{height:500px}}
-@media(max-width:900px){#viewPulse{display:flex;flex-direction:column}#viewPulse>*{order:5}#viewPulse>.grid{display:contents}#viewPulse>.grid>*{margin-bottom:20px}#viewPulse>.grid>section{order:0}#stats{order:1}#lastBuy{order:2}#viewPulse>.grid>aside{order:3}}
 @media(max-width:600px){.stat{flex-basis:140px;padding:14px}h1{font-size:22px}#tv,#lc{height:460px}.legend{font-size:12px}table{font-size:14px}}
 </style>
 </head>
@@ -256,7 +256,7 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
 
 <div id="viewPulse">
   <div class="grid">
-    <section class="panel">
+    <section class="panel" id="chartPanel">
       <div class="chart-head">
         <h2 style="margin:0">BTC chart</h2>
         <div class="chart-tools">
@@ -276,33 +276,6 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
       <p class="hint" id="avgNote" style="margin:10px 0 0"></p>
     </section>
 
-    <aside class="panel">
-      <h2 id="formTitle">Log a purchase</h2>
-      <form id="form" autocomplete="off">
-        <div class="seg" role="group" aria-label="Type">
-          <button type="button" data-t="buy" class="on">Buy</button>
-          <button type="button" data-t="sell" class="sell">Sell</button>
-          <button type="button" data-t="fee">Fee</button>
-        </div>
-        <label>Date<input type="date" id="fDate" required></label>
-        <label class="nofee">Price per BTC (<span class="cc">EUR</span>)
-          <div style="display:flex;gap:6px"><input id="fPrice" inputmode="decimal" placeholder="e.g. 82,500"><button type="button" class="btn ghost small" id="useLive" title="Use live price">Live</button></div>
-        </label>
-        <div class="two">
-          <label>BTC amount<input id="fAmt" inputmode="decimal" placeholder="0.0125"></label>
-          <label class="nofee"><span>Total (<span class="cc">EUR</span>)</span><input id="fTotal" inputmode="decimal" placeholder="1,000"></label>
-        </div>
-        <p class="hint nofee">Fill in price plus either amount or total — the other is calculated.</p>
-        <label class="nofee">Fee (<span class="cc">EUR</span>, optional)<input id="fFee" inputmode="decimal" placeholder="0"></label>
-        <label>Note (optional)<input id="fNote" placeholder="Exchange, DCA, …"></label>
-        <label>Bitcoin transaction ID (optional)<input id="fTxid" spellcheck="false" autocapitalize="off" placeholder="64-character txid, e.g. a withdrawal to your wallet"></label>
-        <p class="err" id="err"></p>
-        <div class="two">
-          <button class="btn" type="submit" id="saveBtn">Add buy</button>
-          <button class="btn ghost" type="button" id="cancelEdit" hidden>Cancel</button>
-        </div>
-      </form>
-    </aside>
   </div>
 
   <section class="stats" id="stats"></section>
@@ -321,6 +294,7 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
     <div class="chart-head">
       <h2 style="margin:0">Transactions</h2>
       <div class="tools">
+        <button class="btn small" id="logBtn2">+ Log transaction</button>
         <button class="btn ghost small" id="exportBtn">Backup / restore</button>
         <button class="btn ghost small" id="csvBtn">Export CSV</button>
       </div>
@@ -392,6 +366,35 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
   <div class="panel txp">
     <div class="chart-head" style="margin-bottom:6px"><h2 id="txTitle" style="margin:0">On-chain transaction</h2><button class="btn ghost small" id="txClose">Close</button></div>
     <div id="txBody"></div>
+  </div>
+</div>
+<div class="modal" id="logModal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="panel logp">
+    <div class="chart-head" style="margin-bottom:10px"><h2 id="formTitle" style="margin:0">Log a purchase</h2><button class="btn ghost small" type="button" id="logClose">Close</button></div>
+      <form id="form" autocomplete="off">
+        <div class="seg" role="group" aria-label="Type">
+          <button type="button" data-t="buy" class="on">Buy</button>
+          <button type="button" data-t="sell" class="sell">Sell</button>
+          <button type="button" data-t="fee">Fee</button>
+        </div>
+        <label>Date<input type="date" id="fDate" required></label>
+        <label class="nofee">Price per BTC (<span class="cc">EUR</span>)
+          <div style="display:flex;gap:6px"><input id="fPrice" inputmode="decimal" placeholder="e.g. 82,500"><button type="button" class="btn ghost small" id="useLive" title="Use live price">Live</button></div>
+        </label>
+        <div class="two">
+          <label>BTC amount<input id="fAmt" inputmode="decimal" placeholder="0.0125"></label>
+          <label class="nofee"><span>Total (<span class="cc">EUR</span>)</span><input id="fTotal" inputmode="decimal" placeholder="1,000"></label>
+        </div>
+        <p class="hint nofee">Fill in price plus either amount or total — the other is calculated.</p>
+        <label class="nofee">Fee (<span class="cc">EUR</span>, optional)<input id="fFee" inputmode="decimal" placeholder="0"></label>
+        <label>Note (optional)<input id="fNote" placeholder="Exchange, DCA, …"></label>
+        <label>Bitcoin transaction ID (optional)<input id="fTxid" spellcheck="false" autocapitalize="off" placeholder="64-character txid, e.g. a withdrawal to your wallet"></label>
+        <p class="err" id="err"></p>
+        <div class="two">
+          <button class="btn" type="submit" id="saveBtn">Add buy</button>
+          <button class="btn ghost" type="button" id="cancelEdit">Cancel</button>
+        </div>
+      </form>
   </div>
 </div>
 <div class="modal" id="modal">
@@ -594,7 +597,7 @@ function render(){
   if (document.querySelector('#ledger [data-armed]')) return;
   const txs = [...state.txs].map(t => ({...dv(t), _o: t})).sort((a,b)=> b.date.localeCompare(a.date) || b.created - a.created);
   if (!txs.length){
-    $('ledger').innerHTML = `<div class="empty">No transactions yet. Log your first purchase above.<br><button class="btn ghost small" id="sample">Try with sample data</button></div>`;
+    $('ledger').innerHTML = `<div class="empty">No transactions yet. Tap “+ Log transaction” to add your first purchase.<br><button class="btn ghost small" id="sample">Try with sample data</button></div>`;
     $('sample').onclick = loadSample; return;
   }
   $('ledger').innerHTML = taxNote(c) + `<table><thead><tr><th>Date</th><th>Type</th><th>BTC</th><th>Price</th><th>Total</th><th>Fee</th><th>Realised</th><th>Unrealised</th><th>Held</th><th>Note</th><th></th></tr></thead><tbody>${
@@ -632,9 +635,14 @@ $('useLive').onclick = () => { if (live != null){ $('fPrice').value = live.toFix
 let editCcy = null; const formCcy = () => editId && editCcy ? editCcy : state.ccy;
 function resetForm(){
   editId = null; editCcy = null; $('form').reset(); $('fDate').value = today(); $('err').textContent = '';
-  $('cancelEdit').hidden = true; lastEdited = 'amt'; setType('buy');
+  lastEdited = 'amt'; setType('buy');
 }
-$('cancelEdit').onclick = resetForm;
+const openLog = () => { $('err').textContent = ''; $('logModal').classList.add('on'); };
+const closeLog = () => { $('logModal').classList.remove('on'); resetForm(); render(); };
+$('cancelEdit').onclick = closeLog; $('logClose').onclick = closeLog;
+$('logBtn2').onclick = () => { if (editId) resetForm(); openLog(); };
+$('logModal').addEventListener('click', e => { if (e.target.id === 'logModal') closeLog(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('logModal').classList.contains('on')) closeLog(); });
 
 $('form').onsubmit = e => {
   e.preventDefault();
@@ -653,7 +661,7 @@ $('form').onsubmit = e => {
   const tx = {id: editId || Date.now().toString(36)+Math.random().toString(36).slice(2,6), type, date, price: type === 'fee' ? 0 : price, amt, fee: type === 'fee' ? 0 : fee, ccy: formCcy(), note: $('fNote').value.trim(), txid,
     created: editId ? (state.txs.find(t=>t.id===editId)?.created ?? Date.now()) : Date.now()};
   state.txs = editId ? state.txs.map(t => t.id === editId ? tx : t) : [...state.txs, tx];
-  save(); resetForm(); render();
+  save(); $('logModal').classList.remove('on'); resetForm(); render();
 };
 
 $('ledger').onclick = e => {
@@ -667,7 +675,7 @@ $('ledger').onclick = e => {
     const t = state.txs.find(x => x.id === d.edit); if (!t) return;
     editId = t.id; editCcy = t.ccy || 'USD'; document.querySelectorAll('.cc').forEach(e => e.textContent = editCcy); $('fDate').value = t.date; $('fPrice').value = t.price; $('fAmt').value = t.amt.toFixed(8);
     $('fTotal').value = (t.amt*t.price).toFixed(2); $('fFee').value = t.fee || ''; $('fNote').value = t.note || ''; $('fTxid').value = t.txid || '';
-    $('cancelEdit').hidden = false; setType(t.type); $('form').scrollIntoView({behavior:'smooth', block:'center'});
+    setType(t.type); openLog();
   }
 };
 
@@ -1667,7 +1675,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214194249';let busy=false;
+(function(){const BUILD='20261214194559';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
