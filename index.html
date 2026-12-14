@@ -75,6 +75,7 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .b-tldr{background:#15112a;border:1px solid #2d2350;padding:12px 16px 6px;margin:0 0 16px}.b-tldr h3{font-size:13px;color:var(--acc-lt);font-weight:700;margin:0 0 6px}.b-tldr ul{margin:0;padding-left:18px}.b-tldr li{margin:0 0 6px;font-weight:600;line-height:1.45}
 .b-why{background:#15112a;border:1px solid #2d2350;padding:12px 14px;line-height:1.55}
 .b-tone{display:flex;align-items:center;gap:12px;font-size:14px}.b-tone .bar{flex:1;height:6px;background:linear-gradient(90deg,var(--down),#5f636c 50%,var(--up));position:relative;max-width:260px}
+.b-drivers{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.b-drivers li{font-size:12.5px;font-weight:600;padding:2px 8px;border:1px solid var(--line)}.b-drivers li.up{color:var(--up)}.b-drivers li.down{color:var(--down)}
 .b-tone .bar i{position:absolute;top:-4px;width:3px;height:14px;background:#fff}
 .b-figs{display:flex;flex-wrap:wrap;gap:6px}.b-figs span{font-variant-numeric:tabular-nums;font-size:13px;padding:4px 9px;background:var(--field);border:1px solid var(--line)}
 .b-rel a{color:var(--ink);text-decoration:none;display:block;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.b-rel a:hover{color:var(--acc-lt)}
@@ -129,6 +130,8 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .tone.pos{color:var(--up);border-color:rgba(129,199,132,.35);background:rgba(129,199,132,.08)}
 .tone.neg{color:var(--down);border-color:rgba(229,115,115,.35);background:rgba(229,115,115,.08)}
 .tone.neu{color:var(--mute)}
+.tone.mix{color:#e3b341;border-color:rgba(227,179,65,.35);background:rgba(227,179,65,.08)}
+.tone{cursor:help}
 .lean{display:inline-flex;align-items:center;gap:6px;cursor:help}
 .lean .pm{position:relative;width:56px;height:6px;background:linear-gradient(90deg,#3d5a9e,#4a4a5a 50%,#9e3d3d)}
 .lean .pm i{position:absolute;top:-3px;width:2px;height:12px;background:#fff;box-shadow:0 0 0 1px #000}
@@ -963,18 +966,78 @@ const LEAN = {
   coindesk: [0, 'Center', 'AllSides rating: Center (low confidence)'],
   ctg: [0, 'Center', 'Media Bias/Fact Check: Least Biased']
 };
+/* ---- BTC impact reader: weighs what the news means for bitcoin, not just positive/negative words ----
+   Rules run most-specific first; each match is blanked out so a generic rule can't count it again
+   (e.g. "inflation falls" is good news, not a price drop). Flows, macro and adoption weigh more than
+   day-to-day price moves, which are already in the price. Headline counts double. */
+const IMPACT_RULES = [
+  [/\b(than|since|during|like|recalls?|reminiscent of|echoes of)\b[^.]{0,40}\b(collaps\w*|crash\w*|bankrupt\w*|bear market)/g, 0, ''],
+  [/\b(price[sd]? out|pare[sd]? back|scale[sd]? back|dash(es|ed)?|delay(s|ed)?|push(es|ed)? back|fewer|no)\b[^.]{0,20}\brate cuts?\b/g, -2, 'Rate-cut hopes fading'],
+  [/\bafter\b[^.]{0,30}\b(weeks?|days?|months?|sessions?) of (net )?outflows?\b/g, 1.5, 'Outflow / losing streak ended'],
+  [/\b(snap|snaps|snapped|ends?|ended|break|breaks|broke|halt|halts|halted|reverse|reverses|reversed)\b[^.]{0,45}\b(losing streak|outflows?|selling streak)/g, 3.5, 'Outflow / losing streak ended'],
+  [/\b(first|record|biggest|largest|strong|massive|big|heavy)\b[^.]{0,22}\binflows?\b/g, 2.6, 'Strong fund inflows'],
+  [/\b(record|biggest|largest|heavy|massive|steep)\b[^.]{0,22}\boutflows?\b/g, -2.6, 'Heavy fund outflows'],
+  [/\b(snap|snaps|snapped|ends?|ended|break|breaks|broke)\b[^.]{0,30}\b(winning streak|inflow streak)/g, -2.5, 'Inflow streak ended'],
+  [/\b(inflation|cpi|pce|price growth|prices)\b[^.]{0,30}\b(cools?|cooled|eases?|eased|slows?|slowed|falls?|fell|drops?|dropped|lower|softer|below expectations)\b/g, 2.2, 'Inflation cooling'],
+  [/\b(cools?|cooling|eases?|easing|slows?|slowing|softer)\b[^.]{0,20}\binflation\b/g, 2.2, 'Inflation cooling'],
+  [/\b(inflation|cpi|pce)\b[^.]{0,30}\b(hot|hotter|rises?|rose|jumps?|accelerat\w*|higher|sticky|above expectations)\b/g, -2.2, 'Inflation running hot'],
+  [/\b(rate cuts?|cuts? (interest )?rates|dovish|easing cycle|quantitative easing|liquidity injection|stimulus)\b/g, 2, 'Easier money / rate cuts'],
+  [/\b(rate hikes?|hikes? (interest )?rates|hawkish|tightening|higher for longer|quantitative tightening)\b/g, -2, 'Tighter money / rate hikes'],
+  [/\b(yields?|dollar|dxy)\b[^.]{0,25}\b(falls?|fell|slides?|slid|drops?|dropped|eases?|eased|lower|weakens?|weaker)\b/g, 1.2, 'Lower yields / weaker dollar'],
+  [/\b(yields?|dollar|dxy)\b[^.]{0,25}\b(rises?|rose|jumps?|climbs?|surges?|higher|strengthens?|stronger)\b/g, -1.2, 'Higher yields / stronger dollar'],
+  [/\b(strategic (bitcoin )?reserve|legal tender|etf approv\w*|approv(e|es|ed|al) (of )?(a |the )?(spot )?(bitcoin|btc|crypto)|adopts? bitcoin|bitcoin adoption)\b/g, 2.4, 'Adoption / approval'],
+  [/\b(buys?|bought|adds?|added|accumulat\w*|allocat\w*|purchases?|purchased)\b[^.]{0,30}\b(bitcoin|btc)\b/g, 1.8, 'Big buyers adding BTC'],
+  [/\b(sells?|sold|dumps?|dumped|unloads?|unloaded|offloads?)\b[^.]{0,30}\b(bitcoin|btc)\b/g, -1.6, 'Large holders selling BTC'],
+  [/\bminers?\b[^.]{0,15}\b(sell|sells|selling|sold|capitulat\w*)\b/g, -1.4, 'Miners selling'],
+  [/\bhash ?rate\b[^.]{0,15}\b(drops?|dropped|falls?|fell|slumps?|plunges?)\b/g, -0.8, 'Hashrate falling'],
+  [/\bhash ?rate\b[^.]{0,15}\b(record|high|rises?|rose|climbs?|jumps?)\b/g, 0.8, 'Hashrate rising'],
+  [/\b(hack(ed|s)?|exploit(ed|s)?|breach(ed)?|stolen|drain(ed|s)?)\b/g, -2, 'Hack / exploit'],
+  [/\b(bankrupt\w*|insolven\w*|collaps\w*|default(s|ed)?)\b/g, -2.2, 'Collapse / insolvency'],
+  [/\b(bans?|banned|crackdown|lawsuit|sues?|sued|charged|indicted|fraud|investigation|probe|enforcement action)\b/g, -1.4, 'Regulatory / legal pressure'],
+  [/\b(clarity|regulatory framework|wins? (case|lawsuit)|dismiss(es|ed)? (the )?(case|lawsuit)|settles?)\b/g, 1.2, 'Regulatory clarity'],
+  [/\binflows?\b/g, 1.6, 'Fund inflows'],
+  [/\boutflows?\b/g, -1.6, 'Fund outflows'],
+  [/\blosing streak\b/g, -1, 'Losing streak'],
+  [/\brecession\b/g, -1, 'Recession risk'],
+  [/\btariffs?\b|\btrade war\b/g, -0.8, 'Trade tensions'],
+  [/\bliquidat\w*/g, -0.9, 'Leveraged liquidations'],
+  [/\b(all-time high|record high|new high)\b/g, 1.4, 'Price at highs'],
+  [/\b(rall(y|ies|ied)|surges?|surged|soars?|soared|jumps?|jumped|rebounds?|rebounded|reclaims?|reclaimed|climbs?|climbed|gains?)\b/g, 0.8, 'Price rising'],
+  [/\b(plunges?|plunged|crash(es|ed)?|tumbles?|tumbled|slumps?|slumped|sinks?|sank|falls?|fell|drops?|dropped|slides?|slid|slips?|slipped|dips?|dipped|sell-?off|back (under|below))\b/g, -0.8, 'Price falling'],
+  [/\b(bullish|optimism|optimistic|greed|confidence)\b/g, 0.6, 'Upbeat sentiment'],
+  [/\b(bearish|fear|panic|pessimis\w*|warns?|warning)\b/g, -0.6, 'Gloomy sentiment']
+];
+function btcImpact(title, body){
+  const tally = {}; let pos = 0, neg = 0;
+  const run = (text, mult) => { const seen = new Set();
+    let t = ' ' + String(text || '').toLowerCase().replace(/[’']/g, "'") + ' ';
+    for (const [rx, w, label] of IMPACT_RULES){
+      rx.lastIndex = 0;
+      t = t.replace(rx, (m, ...a) => {
+        const at = a[a.length - 2], before = t.slice(Math.max(0, at - 18), at);
+        const sign = /\b(not|no|never|without|fails? to|failed to|unlikely to)\s+(\w+\s+)?$/.test(before) ? -1 : 1;
+        if (w && !seen.has(label)){ seen.add(label); // each driver counts once per part, so repetition doesn't snowball
+          const v = w * mult * sign; if (v > 0) pos += v; else neg -= v; tally[label] = (tally[label] || 0) + v; }
+        return ' '.repeat(m.length);
+      });
+    }
+  };
+  run(title, 2); run(String(body || '').slice(0, 1500), 1);
+  const total = pos + neg, score = total ? (pos - neg) / total : 0;
+  const strong = total >= 1.5;
+  const [cls, label] = !strong ? ['neu', 'Neutral'] : score > 0.3 ? ['pos', 'Positive'] : score < -0.3 ? ['neg', 'Negative'] : pos >= 1.5 && neg >= 1.5 ? ['mix', 'Mixed'] : ['neu', 'Neutral'];
+  const why = Object.entries(tally).filter(([, v]) => Math.abs(v) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4).map(([k, v]) => (v > 0 ? '+ ' : '− ') + k);
+  return {score: strong ? score : 0, cls, label, why};
+}
 function toneOf(i){
-  const text = (i.title + '. ' + (i.desc || '').slice(0, 400)).toLowerCase(), words = text.replace(/[^a-z\s-]/g, ' ').split(/\s+/);
-  let p = 0, n = 0; for (const w of words){ if (POS.includes(w)) p++; if (NEG.includes(w)) n++; }
-  for (const ph of ['cut rates','rate cut']) if (text.includes(ph)) p++;
-  const sc = p + n ? (p - n) / (p + n) : 0;
-  return sc > 0.2 ? ['pos', '▲ Positive'] : sc < -0.2 ? ['neg', '▼ Negative'] : ['neu', '● Neutral'];
+  const r = btcImpact(i.title, i.desc);
+  return [r.cls, ({pos:'▲ ', neg:'▼ ', mix:'◐ ', neu:'● '})[r.cls] + r.label, r.why];
 }
 function sigHtml(i){
-  const [tc, tl] = toneOf(i), L = LEAN[i.src];
+  const [tc, tl, why] = toneOf(i), L = LEAN[i.src];
   const lean = L ? `<span class="lean" title="${esc(L[2] + '. Ratings describe the outlet overall, not this article.')}">Outlet lean <span class="pm"><i style="left:calc(${((L[0]+2)/4*100).toFixed(0)}% - 1px)"></i></span>${esc(L[1])}</span>`
     : `<span class="lean nr" title="No published political-lean rating for this outlet (crypto trade press is mostly not rated).">Outlet lean <span class="pm"><i></i></span>not rated</span>`;
-  return `<div class="tsig"><span class="tone ${tc}" title="Tone of the wording in the headline and preview, not a price call">${tl}</span>${lean}</div>`;
+  return `<div class="tsig"><span class="tone ${tc}" title="${esc('Likely impact on bitcoin' + (why.length ? ': ' + why.join(' · ') : ' — no strong drivers found') + '. A reading of the news, not a price forecast.')}">${tl}</span>${lean}</div>`;
 }
 const BTC_RX = /\b(bitcoin|btc|satoshis?|sats|lightning network|saylor|microstrategy|halving|miners?|hashrate|blackrock'?s? ibit)\b/i;
 const MACRO_RX = /\b(fed|federal reserve|fomc|powell|ecb|lagarde|boj|bank of (england|japan)|central banks?|inflation|cpi|pce|interest rates?|rate (cut|hike)s?|yields?|treasur(y|ies)|bonds?|dollar|recession|gdp|jobs report|payrolls|unemployment|tariffs?|economy|economic|stimulus|liquidity|deficit|national debt|oil prices?|stock market|markets? (sell-?off|rally)|s&p 500|nasdaq|wall street)\b/i;
@@ -1154,6 +1217,12 @@ const WHY = {
 const POS = ['surge','surges','rally','rallies','gain','gains','rise','rises','rising','record','high','approve','approved','approval','inflow','inflows','buy','buys','bullish','adopt','adoption','rebound','jump','jumps','soar','soars','boost','win','wins','recover','recovers','upgrade','ease','eases','cut rates','rate cut','support'];
 const NEG = ['fall','falls','drop','drops','plunge','plunges','crash','slump','slumps','outflow','outflows','ban','bans','hack','hacked','lawsuit','sell-off','selloff','bearish','fear','fears','decline','declines','loss','losses','hike','sanction','sanctions','war','warn','warns','warning','risk','fraud','collapse','liquidat','downgrade','tumble','tumbles','probe'];
 const findItem = url => Object.values(hzItems).flatMap(v => v.items || []).find(i => i.url === url);
+function impactHtml(r, basis){
+  const name = {pos:'Positive for bitcoin', neg:'Negative for bitcoin', mix:'Mixed for bitcoin', neu:'Neutral for bitcoin'}[r.cls];
+  return `<h3>Likely impact on bitcoin</h3><div class="b-tone"><span class="tone ${r.cls}">${esc(name)}</span><div class="bar"><i style="left:calc(${((r.score+1)/2*100).toFixed(0)}% - 1px)"></i></div></div>
+    ${r.why.length ? `<ul class="b-drivers">${r.why.map(w => `<li class="${w[0] === '+' ? 'up' : 'down'}">${esc(w)}</li>`).join('')}</ul>` : ''}
+    <p class="b-note" style="margin-top:4px">Weighs what the story means for BTC — fund flows, rates and inflation, adoption, hacks and regulation count more than day-to-day price moves. Read from the ${esc(basis)}. Not a forecast.</p>`;
+}
 function briefLocal(it){
   const text = (it.title + '. ' + (it.desc || '')).toLowerCase();
   const tags = Object.entries(TOPICS).filter(([k, ws]) => ws.some(w => text.includes(w))).map(([k]) => k).slice(0, 3);
@@ -1247,7 +1316,7 @@ function renderAI(out){
 }
 function openBrief(url){
   const it = findItem(url); if (!it) { window.open(url, '_blank', 'noopener'); return; }
-  const b = briefLocal(it), tone = b.score > 0.2 ? 'Leaning positive' : b.score < -0.2 ? 'Leaning negative' : 'Neutral';
+  const b = briefLocal(it), imp = btcImpact(it.title, it.desc);
   const why = b.tags.length ? b.tags.map(t => WHY[t]).slice(0, 2).join(' ') : 'Background for the wider market — worth knowing, but not obviously tied to bitcoin’s supply or demand.';
   $('briefBody').innerHTML = `<div class="b-top"><span class="b-brand">pulse brief<i>.</i></span><button class="btn ghost small" id="bClose">Close</button></div>
   <div class="b-in">
@@ -1259,7 +1328,7 @@ function openBrief(url){
     <div class="b-sec"><h3>The gist</h3>${b.gist.length ? `<ul>${b.gist.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : `<p class="hint" style="margin:0">This source only provides a headline. Open the full article for details${aiKey ? ', or see the AI read below' : ''}.</p>`}</div>
     <div class="b-sec" id="bDetail"><h3>In more detail</h3><p class="hint" style="margin:0"><span class="wdot live"></span>Reading the full article…</p></div>
     <div class="b-sec"><h3>Why it matters for bitcoin</h3><div class="b-why">${esc(why)}</div></div>
-    <div class="b-sec"><h3>Tone of the coverage</h3><div class="b-tone"><span>${tone}</span><div class="bar"><i style="left:calc(${((b.score+1)/2*100).toFixed(0)}% - 1px)"></i></div></div><p class="b-note" style="margin-top:4px">Based on the wording, not a forecast.</p></div>
+    <div class="b-sec" id="bImpact">${impactHtml(imp, 'headline and summary')}</div>
     ${b.figs.length ? `<div class="b-sec"><h3>Key figures</h3><div class="b-figs">${b.figs.map(f => `<span>${esc(f)}</span>`).join('')}</div></div>` : ''}
     <div class="b-sec">${aiBlock(it)}</div>
     ${b.rel.length ? `<div class="b-sec b-rel"><h3>Related headlines</h3>${b.rel.map(r => `<a href="${esc(r.url)}" data-rel="${esc(r.url)}">${esc(r.title)} <span class="src">· ${esc(r.name)}</span></a>`).join('')}</div>` : ''}
@@ -1276,6 +1345,7 @@ function openBrief(url){
     $('bDetail').innerHTML = `<h3>In more detail</h3><div class="b-detail">${paras.map(p => `<p>${esc(p)}</p>`).join('') || '<p class="hint">The article text couldn’t be summarised.</p>'}</div>
       <span class="b-note">Condensed from the full article (≈ ${mins} min read, ${art.words.toLocaleString('en-US')} words) — key sentences in their original order.</span>`;
     if (!$('bTldr').dataset.ai) $('bTldr').innerHTML = tldrHtml(tldrLocal(it, art), 'from the full article');
+    if ($('bImpact')) $('bImpact').innerHTML = impactHtml(btcImpact(it.title, art.text), 'full article');
     return art;
   }).catch(e => {
     if (token === openBrief.tok && $('bDetail')) $('bDetail').innerHTML = `<h3>In more detail</h3><p class="hint" style="margin:0">Couldn’t load the full article — ${esc(e.name === 'AbortError' ? 'it took too long' : e.message)}. The gist above comes from the outlet’s feed.</p>`;
@@ -1741,7 +1811,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214200627';let busy=false;
+(function(){const BUILD='20261214201452';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
