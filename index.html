@@ -25,7 +25,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 html,body{overflow-x:clip}
 h1{font-size:28px;line-height:1.1;margin:0;font-weight:800;display:flex;align-items:baseline;gap:0}
 h1 .coin{width:34px;height:34px;border-radius:50%;background:#26326a;color:#fff;box-shadow:inset 0 0 0 1px rgba(169,139,255,.45);display:grid;place-items:center;font-size:20px;font-weight:800}
-h2{font-size:18px;margin:0 0 14px;font-weight:700}
+h2{font-size:17px;margin:0 0 14px;font-weight:650;letter-spacing:-.01em}
 .live{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px}
 .live b{color:var(--ink);font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--down)}.dot.on{background:var(--up)}.dot.backup{background:#e3b341}
@@ -172,10 +172,10 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .stat b{display:block;font-size:clamp(19px,2vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}
 .stat small{font-size:13px;font-variant-numeric:tabular-nums}
 .stat.hero b{color:var(--acc-lt)}
-.lastbuy{margin-bottom:20px}.lastbuy:empty{display:none}.lastbuy .stats{margin-bottom:0;border-color:#1d3a2a;background:#1d3a2a}.lastbuy .stat{background:#0e1d16}
+.lastbuy{margin-bottom:20px}.lastbuy:empty{display:none}.lastbuy .stats{margin-bottom:0;border-top:2px solid rgba(129,199,132,.55)}
 .lastbuy .lb-h{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;margin:0 0 8px}.lastbuy .lb-h i{width:6px;height:6px;border-radius:50%!important;background:var(--up);display:inline-block}
-.lastbuy .days b{color:var(--up)}.lastbuy .stat>span{color:#8fb3a0}
-.sales{margin-bottom:20px}.sales .stats{margin-bottom:0}.sales .net-row{margin-top:10px}.sales .net-row{border-color:#241c3d}.sales .net-row .stat{background:#15112a}
+.lastbuy .days b{color:var(--up)}
+.sales{margin-bottom:20px}.sales .stats{margin-bottom:0;border-top:2px solid rgba(169,139,255,.45)}.sales .lb-h{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;margin:0 0 8px}.sales .lb-h i{width:6px;height:6px;border-radius:50%!important;display:inline-block;background:var(--acc-lt)}.sales:empty{display:none}
 .up{color:var(--up)}.down{color:var(--down)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 #viewPulse>.grid{margin-bottom:20px;grid-template-columns:minmax(0,1fr)}
@@ -196,7 +196,7 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .tabs button{min-height:36px;border:0;background:none;color:var(--mute);font:600 14px Archivo,sans-serif;border-radius:6px;padding:0 12px;cursor:pointer}
 .tabs button.on{background:var(--navy);color:var(--ink)}
 /* Privacy mode: only the net unrealised P&L stays visible */
-body.private #pfPanel,body.private #lastBuy,body.private #sales,body.private .ledger,body.private aside.panel,body.private .stat:not(.keep),body.private #avgNote{display:none}
+body.private #pfPanel,body.private #lastBuy,body.private #ctxLine,body.private #sales,body.private .ledger,body.private aside.panel,body.private .stat:not(.keep),body.private #avgNote{display:none}
 body.private .grid{grid-template-columns:minmax(0,1fr)}
 body.private .stats{max-width:360px}
 #privBtn.on{background:rgba(111,72,207,.25);border-color:#6f48cf;color:#fff}
@@ -258,6 +258,48 @@ td.note.open span{white-space:normal}
 .tag.sell{background:rgba(229,115,122,.14);color:var(--down)}
 .rowbtn{background:none;border:0;color:var(--mute);cursor:pointer;font:14px Archivo,sans-serif;min-height:36px;padding:0 6px}
 .rowbtn:hover{color:var(--ink)}
+/* consistent rhythm between sections */
+#viewPulse>section,#viewPulse>div:not(.grid),#viewPulse>.grid,#viewHorizon>section,#viewHorizon>details,#viewHorizon>.hz-cols{margin-bottom:20px}
+.ledger{margin-top:0}
+/* skeleton loaders */
+.sk{display:inline-block;width:6.5em;max-width:100%;height:.9em;vertical-align:middle;background:linear-gradient(90deg,#16171d 0%,#22232b 50%,#16171d 100%);background-size:200% 100%;animation:skm 1.4s ease-in-out infinite}
+small .sk{width:8em;height:.75em}
+@keyframes skm{from{background-position:100% 0}to{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+/* context line under holdings */
+.ctxline{font-size:13px;color:var(--mute);margin:-10px 0 20px;display:flex;gap:6px 18px;flex-wrap:wrap}
+.ctxline b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+/* buy preview inside the log popup */
+.bprev{font-size:13px;color:var(--mute);background:#111219;border:1px solid var(--line);padding:10px 12px;margin:0 0 12px;line-height:1.55}
+.bprev b{color:var(--ink);font-variant-numeric:tabular-nums}.bprev:empty{display:none}
+/* new-row highlight */
+#ledger tr.flash td{animation:rowflash 2.4s ease-out}
+@keyframes rowflash{0%{background:rgba(169,139,255,.22)}100%{background:transparent}}
+/* phone: transactions as cards */
+@media(max-width:600px){
+  #ledger table,#ledger tbody{display:block}#ledger thead{display:none}
+  #ledger tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  #ledger td{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0;border:0;white-space:nowrap}
+  #ledger td::before{content:attr(data-l);color:var(--mute);font-size:12px}
+  #ledger td:empty{display:none}
+  #ledger td.note{grid-column:1/-1;max-width:none}#ledger td.note::before{margin-right:10px}
+  #ledger td:last-child{grid-column:1/-1;justify-content:flex-end}#ledger td:last-child::before{content:none}
+  #ledger td.held{grid-column:1/-1}
+  #ledger td br{display:none}#ledger td small{margin-left:6px}
+  #ledger td[data-l="Price"],#ledger td[data-l="Unrealised"]{grid-column:1/-1}#ledger td[data-l="Price"]::before,#ledger td[data-l="Unrealised"]::before{margin-right:auto}
+  #ledger td[data-l="Fee"]{display:none}
+}
+/* price alerts */
+#paBtn.on{border-color:rgba(169,139,255,.55);color:var(--acc-lt)}
+.pa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* Horizon: summary, merged tiles, collapsibles */
+.hz-sum{font-size:15px;line-height:1.55;padding:12px 14px;margin:0 0 14px;background:#111219;border-left:2px solid var(--acc-lt)}
+.hz-sum b{font-weight:700}.hz-sum .up{color:var(--up)}.hz-sum .down{color:var(--down)}.hz-sum:empty{display:none}
+.netp .hz-tiles{margin:14px 0 0}
+details.hz-src{margin:-6px 0 14px}details.hz-src>summary{cursor:pointer;font-size:13px;color:var(--mute);list-style:none;display:inline-flex;gap:6px;align-items:center}
+details.hz-src>summary::-webkit-details-marker{display:none}details.hz-src>summary::before{content:"▸";transition:transform .2s}details.hz-src[open]>summary::before{transform:rotate(90deg)}
+details.hz-src .hz-chips{margin-top:10px}
+#wBody[hidden]{display:none}
 .btn,.tabs button,.seg button,.rowbtn,.hz-chips button,.views a,select{transition:background-color .22s ease,border-color .22s ease,color .22s ease,filter .22s ease,box-shadow .22s ease,transform .12s ease}
 @media(hover:hover){
 .btn:not(.ghost):hover{filter:brightness(1.12);box-shadow:0 0 0 1px rgba(169,139,255,.25),0 4px 16px -6px rgba(111,72,207,.55)}
@@ -305,6 +347,7 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
 
 <div id="viewPulse">
   <section class="stats" id="stats"></section>
+  <div class="ctxline" id="ctxLine"></div>
   <div class="grid">
     <section class="panel" id="chartPanel">
       <div class="chart-head">
@@ -316,6 +359,7 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
           </div>
           <button class="btn ghost small" id="msrBtn" aria-pressed="false" title="Measure: drag on the chart (or hold Shift and drag)">Measure</button>
           <button class="btn ghost small" id="logBtn" aria-pressed="true">Log scale</button>
+          <button class="btn ghost small" id="paBtn" title="Get notified when BTC crosses a price">Price alert</button>
           <div class="tabs" id="tfs" role="group" aria-label="Timeframe">
             <button data-tf="4h">4H</button><button data-tf="1d">1D</button><button data-tf="3d">3D</button><button data-tf="1w" class="on">1W</button>
           </div>
@@ -329,7 +373,7 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
   </div>
 
   <section class="lastbuy" id="lastBuy"></section>
-  <section class="panel sales" id="sales"></section>
+  <section class="sales" id="sales"></section>
 
   <section class="panel" id="pfPanel">
     <div class="chart-head">
@@ -366,26 +410,27 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
   </section>
   <section class="panel netp" id="netPanel">
     <div class="chart-head" style="margin-bottom:12px">
-      <div><h2 style="margin:0;font-size:22px">Network &amp; cycle</h2><p class="hint" style="margin:2px 0 0">Miner health, cycle position and derivatives positioning</p></div>
+      <div><h2 style="margin:0">Network &amp; cycle</h2><p class="hint" style="margin:2px 0 0">Miner health, cycle position and derivatives positioning</p></div>
       <span class="src" id="netUpd"></span>
     </div>
+    <p class="hz-sum" id="hzSum"></p>
     <div class="net-grid">
       <article class="ncard" id="nc-hash"><span class="nl">Hashrate · Hash Ribbons</span><p class="hz-empty">Loading…</p></article>
       <article class="ncard" id="nc-diff"><span class="nl">Difficulty adjustment</span><p class="hz-empty">Loading…</p></article>
       <article class="ncard" id="nc-mayer"><span class="nl">Mayer Multiple</span><p class="hz-empty">Loading…</p></article>
       <article class="ncard" id="nc-fund"><span class="nl">Funding rate · Open interest</span><p class="hz-empty">Loading…</p></article>
     </div>
+    <div class="hz-tiles" id="hzTiles"></div>
   </section>
-  <section class="hz-tiles" id="hzTiles"></section>
   <section class="panel top" id="topPanel">
     <div class="chart-head" style="margin-bottom:12px">
-      <h2 style="margin:0;font-size:22px">Top stories</h2>
+      <h2 style="margin:0">Top stories</h2>
       <div class="tabs" id="topTabs" role="tablist"><button data-cat="All" class="on">All</button><button data-cat="Bitcoin">Bitcoin</button><button data-cat="Crypto">Crypto</button><button data-cat="Macro">Macro</button></div>
     </div>
     <div class="top-grid" id="topGrid"><p class="hz-empty">Loading top stories…</p></div>
     <ol class="top-more" id="topMore"></ol>
   </section>
-  <div class="hz-chips" id="hzChips" aria-label="Sources"></div>
+  <details class="hz-src"><summary id="hzSrcSum">News sources</summary><div class="hz-chips" id="hzChips" aria-label="Sources"></div></details>
   <section class="hz-cols">
     <div class="panel hz-col"><div class="hz-colhead"><h2>Bitcoin &amp; crypto</h2><span class="src" id="hzN-btc"></span></div><ol class="hz-list" id="hz-btc"><li class="hz-empty">Loading…</li></ol></div>
     <div class="panel hz-col"><div class="hz-colhead"><h2>Macro economy</h2><span class="src" id="hzN-macro"></span></div><ol class="hz-list" id="hz-macro"><li class="hz-empty">Loading…</li></ol></div>
@@ -398,10 +443,11 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
         <label class="wsel">Alert from <select id="wMin" aria-label="Minimum size"><option value="50">50 BTC</option><option value="100">100 BTC</option><option value="250">250 BTC</option><option value="500">500 BTC</option><option value="1000">1,000 BTC</option></select></label>
         <button class="btn ghost small" id="wAlert" aria-pressed="false">Alerts off</button>
         <button class="btn ghost small" id="wSound" aria-pressed="false">Sound off</button>
+        <button class="btn ghost small" id="wToggle" aria-expanded="false">Show history</button>
       </div>
     </div>
-    <div class="wsum" id="wSum"></div>
-    <div class="scroll"><table class="wtab"><thead><tr><th class="wc-t">Time</th><th class="wc-a">Amount</th><th class="wc-w">What happened</th><th class="wc-d"></th></tr></thead><tbody id="wList"><tr><td colspan="4" class="hz-empty">Watching for large transactions…</td></tr></tbody></table></div>
+    <div id="wBody"><div class="wsum" id="wSum"></div>
+    <div class="scroll"><table class="wtab"><thead><tr><th class="wc-t">Time</th><th class="wc-a">Amount</th><th class="wc-w">What happened</th><th class="wc-d"></th></tr></thead><tbody id="wList"><tr><td colspan="4" class="hz-empty">Watching for large transactions…</td></tr></tbody></table></div></div>
   </section>
   <footer>News refreshes every 5 minutes, gauges every minute. Bitcoin &amp; crypto: CoinDesk, The Block, Bitcoin Magazine, Blockworks, Decrypt, Cointelegraph (RSS via rss2json). Macro: CNBC Economy, plus economy stories from CNBC and BBC Business, and a GDELT search across Reuters, AP, CNBC, FT, Bloomberg, WSJ, BBC. Central banks: Federal Reserve and ECB press releases. Only crypto, bitcoin and macro-economic stories are shown. Gauges: Binance, alternative.me, mempool.space. Network & cycle: mempool.space (hashrate, difficulty), Binance/Bybit futures (funding, open interest), daily candles (Mayer Multiple). Headlines open the original article; some outlets are paywalled.</footer>
 </div>
@@ -436,6 +482,7 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
         </div>
         <p class="hint nofee">Fill in price plus either amount or total — the other is calculated.</p>
         <label class="nofee">Fee (<span class="cc">EUR</span>, optional)<input id="fFee" inputmode="decimal" placeholder="0"></label>
+        <div class="bprev" id="bPrev" aria-live="polite"></div>
         <label>Note (optional)<input id="fNote" placeholder="Exchange, DCA, …"></label>
         <label>Bitcoin transaction ID (optional)<input id="fTxid" spellcheck="false" autocapitalize="off" placeholder="64-character txid, e.g. a withdrawal to your wallet"></label>
         <p class="err" id="err"></p>
@@ -444,6 +491,18 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
           <button class="btn ghost" type="button" id="cancelEdit">Cancel</button>
         </div>
       </form>
+  </div>
+</div>
+<div class="modal" id="paModal" role="dialog" aria-modal="true" aria-labelledby="paTitle">
+  <div class="panel">
+    <div class="chart-head" style="margin-bottom:8px"><h2 id="paTitle" style="margin:0">Price alert</h2><button class="btn ghost small" id="paClose">Close</button></div>
+    <p class="hint" style="margin:0 0 12px" id="paNow"></p>
+    <div class="pa-grid">
+      <label>Alert above (<span class="cc">EUR</span>)<input id="paUp" inputmode="decimal" placeholder="e.g. 55,000"></label>
+      <label>Alert below (<span class="cc">EUR</span>)<input id="paDown" inputmode="decimal" placeholder="e.g. 42,000"></label>
+    </div>
+    <p class="hint" style="margin:10px 0 12px">Each alert fires once, as a pop-up in the app (and a system notification if you allow it), then clears itself. Works while pulse is open.</p>
+    <div class="tools"><button class="btn small" id="paSave">Save alerts</button><button class="btn ghost small" id="paClear">Clear both</button></div>
   </div>
 </div>
 <div class="modal" id="modal">
@@ -474,7 +533,7 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
 <script>
 {
 const KEY = 'btcTracker.v1';
-const LED_N = 8; let ledAll = false, ledFees = false;
+const LED_N = 8; let ledAll = false, ledFees = false, flashId = null;
 try { ledFees = localStorage.getItem(KEY + '.ledFees') === '1'; } catch(e){}
 /* Coinbase order history (USDC ≈ USD). The two EUR orders are converted at the ECB reference rate (May 15: 1.1628, Jun 5: 1.1640). */
 const SEED = []; // phone/web version: no trades built in — restore them with Backup / restore
@@ -602,6 +661,42 @@ function calc(){
   return {held, basis, avg: held>0 ? basis/held : NaN, realized, bought, spent, sold, proceeds, gross, saleFees, soldBasis, rows};
 }
 
+function ctxLine(c){
+  const el = $('ctxLine'); if (!el) return;
+  const parts = [];
+  if (isFinite(c.avg) && daily.length >= 200){ const sma = daily.slice(-200).reduce((a,d) => a + d.close, 0) / 200;
+    parts.push(`Your average cost is <b>${(c.avg/sma).toFixed(2)}×</b> the 200-day average (${money(sma,0)})`); }
+  let w = null; try { const o = JSON.parse(localStorage.getItem(KEY + '.wma200w') || 'null'); if (o && o.ccy === state.ccy) w = o.v; } catch(e){}
+  if (isFinite(c.avg) && w) parts.push(`<b>${(c.avg/w).toFixed(2)}×</b> the 200-week WMA (${money(w,0)})`);
+  if (isFinite(c.avg) && live != null) parts.push(`Price is <b>${(live/c.avg).toFixed(2)}×</b> your average cost`);
+  el.innerHTML = parts.map(x => `<span>${x}</span>`).join('');
+}
+let pa = {up: null, down: null};
+try { const o = JSON.parse(localStorage.getItem(KEY + '.pa') || 'null'); if (o && o.ccy === state.ccy) pa = o; } catch(e){}
+function paSave(){ try { localStorage.setItem(KEY + '.pa', JSON.stringify({...pa, ccy: state.ccy})); } catch(e){} paBtn(); }
+function paBtn(){ const b = $('paBtn'); if (!b) return; const on = pa.up || pa.down; b.classList.toggle('on', !!on);
+  b.textContent = on ? 'Alert ' + [pa.up ? '≥ ' + money(pa.up,0) : '', pa.down ? '≤ ' + money(pa.down,0) : ''].filter(Boolean).join(' / ') : 'Price alert'; }
+function paToast(title, body){
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<b>${esc(title)}</b><small>${esc(body)}</small>`;
+  t.onclick = () => t.remove(); $('toasts').prepend(t); setTimeout(() => t.remove(), 15000);
+  if ('Notification' in window && Notification.permission === 'granted'){ try { new Notification(title, {body, tag: 'pulse-price'}); } catch(e){} }
+  if (typeof wBeep === 'function') wBeep();
+}
+function paCheck(){
+  if (live == null) return;
+  if (pa.up && live >= pa.up){ paToast(`BTC above ${money(pa.up,0)}`, `Now ${money(live,0)} — your alert has been cleared.`); pa.up = null; paSave(); }
+  if (pa.down && live <= pa.down){ paToast(`BTC below ${money(pa.down,0)}`, `Now ${money(live,0)} — your alert has been cleared.`); pa.down = null; paSave(); }
+}
+function buyPreview(){
+  const el = $('bPrev'); if (!el) return;
+  const p = num($('fPrice').value), a = num($('fAmt').value), f = num($('fFee').value) || 0;
+  if (editId || !(p > 0) || !(a > 0) || type === 'fee' || formCcy() !== state.ccy){ el.innerHTML = ''; return; }
+  const c = calc();
+  if (type === 'buy'){ const held = c.held + a, avg = (c.basis + a*p + f) / held, d = avg - c.avg;
+    el.innerHTML = `After this buy: average cost <b>${money(avg)}</b>${isFinite(d) ? ` (<span class="${cls(-d)}">${d < 0 ? '−' : '+'}${money(Math.abs(d))}</span>)` : ''} · holdings <b>${held.toFixed(8)} ₿</b>${live != null && Math.abs(p/live - 1) > 0.002 ? ` · your price is ${Math.abs(p/live*100 - 100).toFixed(1)}% ${p < live ? 'below' : 'above'} the live price` : ''}`; }
+  else { const q = Math.min(a, c.held), r = q*p - f - q*(c.avg || 0);
+    el.innerHTML = q > 0 ? `This sale would realise about <b class="${cls(r)}">${money(r)}</b> at your average cost · holdings left <b>${(c.held - q).toFixed(8)} ₿</b>` : ''; }
+}
 function render(){
   const c = calc();
   const value = live != null ? c.held*live : NaN;
@@ -614,7 +709,8 @@ function render(){
     ['Cost basis', money(c.basis), `total ever spent ${money(c.spent,0)}`, ''],
     ['Current value', money(value), live!=null ? `at ${money(live,0)}` : 'waiting for price', ''],
     ['Unrealised P&L', money(unreal), pct(unrealPct), cls(unrealPct), 'keep'],
-  ].map(([l,v,s,sc,x]) => `<div class="stat ${x||''}"><span>${l}</span><b>${v}</b><small class="${sc}">${s}</small></div>`).join('');
+  ].map(([l,v,s,sc,x]) => `<div class="stat ${x||''}"><span>${l}</span><b>${v === '–' && (live == null || fxStatus === 'none') ? '<span class="sk"></span>' : v}</b><small class="${sc}">${/–|waiting for price/.test(s) && (live == null || fxStatus === 'none') ? '<span class="sk"></span>' : s}</small></div>`).join('');
+  ctxLine(c);
   { const buys = state.txs.filter(t => t.type === 'buy');
     if (!buys.length) $('lastBuy').innerHTML = '';
     else { const lb = buys.reduce((a,b) => b.date > a.date || (b.date === a.date && (b.created||0) > (a.created||0)) ? b : a), t = dv(lb);
@@ -622,20 +718,24 @@ function render(){
       const cost = t.amt*t.price + (t.fee||0), chg = live != null && t.price > 0 ? (live/t.price-1)*100 : NaN, u = live != null ? t.amt*live - cost : NaN;
       const dTxt = days <= 0 ? 'Today' : days === 1 ? '1 day' : days + ' days';
       const dl = new Date(lb.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+      const bd = [...new Set(buys.map(b => b.date))].sort(), gaps = bd.slice(1).map((d, i) => Math.round((new Date(d+'T12:00') - new Date(bd[i]+'T12:00')) / 864e5)).slice(-8).sort((a,b) => a-b);
+      const usual = gaps.length >= 2 ? gaps[Math.floor(gaps.length/2)] : null;
+      const young = buys.filter(b => addMonths(b.date, 6) > today()).sort((a,b) => a.date.localeCompare(b.date));
+      const nxt = young[0], nxtD = nxt ? addMonths(nxt.date, 6) : null, nxtIn = nxt ? Math.round((new Date(nxtD+'T12:00') - new Date(today()+'T12:00')) / 864e5) : null;
+      const sameDay = nxt ? young.filter(b => addMonths(b.date, 6) === nxtD).reduce((a,b) => a + b.amt, 0) : 0;
       $('lastBuy').innerHTML = `<div class="lb-h"><i></i>Latest purchase</div><div class="stats">
-        <div class="stat days"><span>Since last buy</span><b>${dTxt}</b><small>${days > 0 ? 'ago · ' : ''}${dl}</small></div>
+        <div class="stat days"><span>Since last buy</span><b>${dTxt}</b><small>${days > 0 ? 'ago · ' : ''}${dl}${usual != null ? ` · usual gap ~${usual} d` : ''}</small></div>
         <div class="stat"><span>Price paid</span><b>${money(t.price)}</b><small>${isFinite(chg) ? 'price now ' + pct(chg) : 'per BTC'}</small></div>
         <div class="stat"><span>Size</span><b>${t.amt.toFixed(8)} ₿</b><small>${money(cost)}${t.fee ? ' incl. fee' : ''}</small></div>
-        <div class="stat"><span>Unrealised on it</span><b class="${cls(u)}">${money(u)}</b><small class="${cls(u)}">${isFinite(u) && cost > 0 ? pct(u/cost*100) : 'waiting for price'}</small></div>
+        <div class="stat"><span>Unrealised on it</span><b class="${cls(u)}">${isFinite(u) ? money(u) : '<span class="sk"></span>'}</b><small class="${cls(u)}">${isFinite(u) && cost > 0 ? pct(u/cost*100) : '<span class="sk"></span>'}</small></div>
+        <div class="stat"><span>Next tax-free</span><b>${nxt ? (nxtIn <= 0 ? 'Today' : nxtIn === 1 ? '1 day' : nxtIn + ' days') : 'All clear'}</b><small>${nxt ? `${sameDay.toFixed(8)} ₿ on ${esc(fmtD(nxtD))}` : 'every buy is over 6 months old'}</small></div>
       </div>`; } }
   const rPct = c.soldBasis > 0 ? c.realized/c.soldBasis*100 : NaN;
-  $('sales').innerHTML = `<h2>Sales</h2>
-    <div class="stats sales-row">
-      <div class="stat"><span>Total sales</span><b>${money(c.gross)}</b><small>${c.sold ? c.sold.toFixed(8) + ' ₿ sold' : 'no sells yet'}</small></div>
-      <div class="stat"><span>Cost basis of sold BTC</span><b>${money(c.soldBasis)}</b><small>at your average cost when you sold</small></div>
-      <div class="stat"><span>Net realised P&L</span><b class="${cls(c.realized)}">${money(c.realized)}</b><small class="${cls(rPct)}">${pct(rPct)} on cost</small></div>
-    </div>
-    <div class="stats net-row"><div class="stat"><span>Net sales</span><b>${money(c.proceeds)}</b><small>total sales ${money(c.gross)} − fees ${money(c.saleFees)}</small></div></div>`;
+  $('sales').innerHTML = !c.sold ? '' : `<div class="lb-h"><i></i>Sales</div><div class="stats">
+      <div class="stat"><span>Total sales</span><b>${money(c.gross)}</b><small>${c.sold.toFixed(8)} ₿ sold</small></div>
+      <div class="stat"><span>Net sales</span><b>${money(c.proceeds)}</b><small>after ${money(c.saleFees)} fees</small></div>
+      <div class="stat"><span>Net realised P&L</span><b class="${cls(c.realized)}">${money(c.realized)}</b><small><span class="${cls(rPct)}">${pct(rPct)}</span> on ${money(c.soldBasis)} cost basis</small></div>
+    </div>`;
 
   $('avgNote').textContent = (bars.length ? 'Candles: ' + TF[tf].name + ' BTC/' + state.ccy + ' from ' + srcName : 'No candle data yet — retrying automatically') + '. Purple line = your average cost; white arrows = your buys, red = sells. Shift + drag (or Measure) to measure a move. WMA 200 = 200-' + {'4h':'bar (4-hour)','1d':'day','3d':'bar (3-day)','1w':'week'}[tf] + ' weighted moving average.';
   updateOverlays(c);
@@ -653,7 +753,7 @@ function render(){
     $('sample').onclick = loadSample; return;
   }
   $('ledger').innerHTML = taxNote(c) + `<table><thead><tr><th>Date</th><th>Type</th><th>BTC</th><th>Price</th><th>Total</th><th>Fee</th><th>Realised</th><th>Unrealised</th><th>Held</th><th>Note</th><th></th></tr></thead><tbody>${
-    shown.map(t => { const r = c.rows.get(t.id); return `<tr>
+    shown.map(t => { const r = c.rows.get(t.id); return `<tr${t.id === flashId ? ' class="flash"' : ''}>
       <td>${esc(t.date)}</td><td><span class="tag ${t.type}">${t.type==='sell'?'Sell':t.type==='fee'?'Fee':'Buy'}</span></td>
       <td>${t.type==='fee'?'−':''}${t.amt.toFixed(8)}</td><td>${t.type==='fee'?'–':money(t.price)}${t._o.ccy && t._o.ccy !== state.ccy && t.type !== 'fee' ? `<br><small class="src">${new Intl.NumberFormat('en-GB',{style:'currency',currency:t._o.ccy,currencyDisplay:'narrowSymbol'}).format(t._o.price)} orig.</small>` : ''}</td><td>${t.type==='fee'?'–':money(t.amt*t.price)}</td><td>${t.fee?money(t.fee):'–'}</td>
       <td class="${cls(r?.pnl)}">${isFinite(r?.pnl)?money(r.pnl):''}</td>${(() => { if (t.type !== 'buy' || live == null) return '<td></td>';
@@ -663,6 +763,8 @@ function render(){
   }</tbody></table>
   <div class="led-foot"><span>Showing ${shown.length} of ${vis.length} ${ledFees ? 'entries' : 'trades'}${!ledFees && nFee ? ` · ${nFee} network fee${nFee > 1 ? 's' : ''} hidden` : ''}</span>
     <div class="tools">${vis.length > LED_N ? `<button class="btn ghost small" data-led="all">${ledAll ? 'Show fewer' : `Show all ${vis.length}`}</button>` : ''}${nFee ? `<button class="btn ghost small" data-led="fees">${ledFees ? 'Hide network fees' : 'Show network fees'}</button>` : ''}</div></div>`;
+  const heads = [...$('ledger').querySelectorAll('thead th')].map(th => th.textContent.trim());
+  $('ledger').querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.l = heads[i] || ''; }));
 }
 
 function setType(t){
@@ -672,24 +774,25 @@ function setType(t){
   $('formTitle').textContent = editId ? 'Edit transaction' : t === 'buy' ? 'Log a purchase' : t === 'sell' ? 'Log a sale' : 'Log a network fee';
   document.body.classList.toggle('feemode', t === 'fee');
 }
-document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setType(b.dataset.t));
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { setType(b.dataset.t); buyPreview(); });
 
 let lastEdited = 'amt';
-$('fAmt').oninput = () => { lastEdited = 'amt'; sync(); };
-$('fTotal').oninput = () => { lastEdited = 'total'; sync(); };
-$('fPrice').oninput = sync;
+$('fAmt').oninput = () => { lastEdited = 'amt'; sync(); buyPreview(); };
+$('fTotal').oninput = () => { lastEdited = 'total'; sync(); buyPreview(); };
+$('fFee').addEventListener('input', () => buyPreview());
+$('fPrice').oninput = () => { sync(); buyPreview(); };
 function sync(){
   const p = num($('fPrice').value);
   if (!(p > 0)) return;
   if (lastEdited === 'amt'){ const a = num($('fAmt').value); $('fTotal').value = a > 0 ? (a*p).toFixed(2) : ''; }
   else { const t = num($('fTotal').value); $('fAmt').value = t > 0 ? (t/p).toFixed(8) : ''; }
 }
-$('useLive').onclick = () => { if (live != null){ $('fPrice').value = live.toFixed(2); sync(); } else $('err').textContent = 'Live price not available yet.'; };
+$('useLive').onclick = () => { if (live != null){ $('fPrice').value = live.toFixed(2); sync(); buyPreview(); } else $('err').textContent = 'Live price not available yet.'; };
 
 let editCcy = null; const formCcy = () => editId && editCcy ? editCcy : state.ccy;
 function resetForm(){
   editId = null; editCcy = null; $('form').reset(); $('fDate').value = today(); $('err').textContent = '';
-  lastEdited = 'amt'; setType('buy');
+  lastEdited = 'amt'; setType('buy'); if ($('bPrev')) $('bPrev').innerHTML = '';
 }
 let lmT = 0;
 const openLog = () => { clearTimeout(lmT); $('err').textContent = ''; $('logModal').classList.remove('out'); $('logModal').classList.add('on'); };
@@ -697,6 +800,14 @@ const hideLog = () => { const m = $('logModal'); if (!m.classList.contains('on')
 const closeLog = () => { hideLog(); resetForm(); render(); };
 $('cancelEdit').onclick = closeLog; $('logClose').onclick = closeLog;
 $('logBtn2').onclick = () => { if (editId) resetForm(); openLog(); };
+$('paBtn').onclick = () => { $('paUp').value = pa.up || ''; $('paDown').value = pa.down || ''; $('paNow').textContent = live != null ? 'BTC is ' + money(live,0) + ' right now.' : 'Waiting for the live price…'; $('paModal').classList.add('on'); };
+$('paClose').onclick = () => $('paModal').classList.remove('on');
+$('paModal').addEventListener('click', e => { if (e.target.id === 'paModal') $('paModal').classList.remove('on'); });
+$('paSave').onclick = async () => { const u = num($('paUp').value), d = num($('paDown').value); pa.up = u > 0 ? u : null; pa.down = d > 0 ? d : null; paSave();
+  if ((pa.up || pa.down) && 'Notification' in window && Notification.permission === 'default'){ try { await Notification.requestPermission(); } catch(e){} }
+  $('paModal').classList.remove('on'); paCheck(); };
+$('paClear').onclick = () => { pa = {up: null, down: null}; paSave(); $('paModal').classList.remove('on'); };
+paBtn();
 $('logModal').addEventListener('click', e => { if (e.target.id === 'logModal') closeLog(); });
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('logModal').classList.contains('on') && !$('logModal').classList.contains('out')) closeLog(); });
 
@@ -717,7 +828,7 @@ $('form').onsubmit = e => {
   const tx = {id: editId || Date.now().toString(36)+Math.random().toString(36).slice(2,6), type, date, price: type === 'fee' ? 0 : price, amt, fee: type === 'fee' ? 0 : fee, ccy: formCcy(), note: $('fNote').value.trim(), txid,
     created: editId ? (state.txs.find(t=>t.id===editId)?.created ?? Date.now()) : Date.now()};
   state.txs = editId ? state.txs.map(t => t.id === editId ? tx : t) : [...state.txs, tx];
-  save(); hideLog(); resetForm(); render();
+  save(); hideLog(); resetForm(); flashId = tx.id; render(); setTimeout(() => { flashId = null; }, 2500);
 };
 
 $('ledger').onclick = e => {
@@ -833,11 +944,13 @@ async function hzLoadNews(force){
 }
 function hzRender(){
   const q = $('hzSearch').value.trim().toLowerCase();
+  renderTop(q);
+  const onTop = new Set([...document.querySelectorAll('#topPanel a[data-u]')].map(a => a.dataset.u));
   $('hzChips').innerHTML = HZ_SOURCES.filter(s => s.col !== 'top').map(s => { const st = hzItems[s.id]; const bad = st && !st.ok;
     return `<button data-src="${s.id}" class="${hzOff.has(s.id) ? '' : 'on'}" title="${bad ? esc('Unavailable: ' + st.err) : 'Show or hide ' + esc(s.name)}">${esc(s.name)}${bad ? ' (offline)' : ''}</button>`; }).join('');
   for (const col of ['btc','macro','cb']){
     const srcs = HZ_SOURCES.filter(s => s.col === col && !hzOff.has(s.id));
-    let list = srcs.flatMap(s => hzItems[s.id]?.items || []).filter(i => i.title && (!q || i.title.toLowerCase().includes(q) || i.name.toLowerCase().includes(q)));
+    let list = srcs.flatMap(s => hzItems[s.id]?.items || []).filter(i => i.title && !onTop.has(i.url) && (!q || i.title.toLowerCase().includes(q) || i.name.toLowerCase().includes(q)));
     list.sort((a,b) => b.t - a.t); list = list.slice(0, 40);
     $('hzN-' + col).textContent = list.length ? list.length + ' headlines' : '';
     const fails = srcs.filter(s => hzItems[s.id] && !hzItems[s.id].ok).map(s => s.name);
@@ -845,7 +958,9 @@ function hzRender(){
         <div class="hz-meta"><span class="s">${esc(i.name)}</span><span>${i.t ? esc(ago(i.t)) : ''}</span></div></li>`).join('')
       : `<li class="hz-empty">${!srcs.length ? 'All sources for this column are switched off.' : hzBusy || !Object.keys(hzItems).length ? 'Loading…' : q ? 'No headlines match your filter.' : 'No headlines right now' + (fails.length ? ' — couldn’t reach ' + esc(fails.join(', ')) : '') + '.'}</li>`;
   }
-  renderTop(q);
+  const nOn = HZ_SOURCES.filter(x => x.col !== 'top' && !hzOff.has(x.id)).length, nAll = HZ_SOURCES.filter(x => x.col !== 'top').length;
+  $('hzSrcSum').textContent = `News sources · ${nOn} of ${nAll} on`;
+  hzSummary();
   $('hzUpdated').textContent = hzLast ? 'Updated ' + ago(hzLast) : '';
 }
 /* --- Network & cycle: hashrate/Hash Ribbons, difficulty, Mayer Multiple, funding & open interest --- */
@@ -965,11 +1080,30 @@ async function netFunding(){
   }
   card('nc-fund', `<span class="nl">Funding rate · Open interest</span><p class="hz-empty">Couldn’t reach Binance or Bybit futures data.</p>`);
 }
+/* One-line read of the whole dashboard */
+function hzSummary(){
+  const el = $('hzSum'); if (!el) return;
+  const st = id => { const n = document.querySelector('#' + id + ' .nstate'); return n ? {t: n.textContent.trim(), c: n.classList.contains('good') ? 'up' : n.classList.contains('bad') ? 'down' : ''} : null; };
+  const bits = [];
+  const h = st('nc-hash'); if (h) bits.push(`miners: <b class="${h.c}">${esc(h.t.toLowerCase())}</b>`);
+  const m = st('nc-mayer'); if (m) bits.push(`cycle: <b class="${m.c}">${esc(m.t.toLowerCase())}</b>`);
+  const f = st('nc-fund'); if (f) bits.push(`futures: <b class="${f.c}">${esc(f.t.toLowerCase())}</b>`);
+  const g = hzG.fng?.data?.[0]; if (g) bits.push(`mood: <b>${esc(g.value_classification.toLowerCase())} (${+g.value})</b>`);
+  const day = Date.now() - 36*3600e3, news = HZ_SOURCES.filter(x => x.col === 'top' || x.col === 'btc').flatMap(x => hzItems[x.id]?.items || []).filter(i => i.title && (i.t || 0) > day);
+  if (news.length >= 4){ const sc = news.map(i => btcImpact(i.title, i.desc).score), avg = sc.reduce((a,b) => a+b, 0) / sc.length;
+    const pos = sc.filter(x => x > 0.3).length, neg = sc.filter(x => x < -0.3).length;
+    bits.push(`news flow: <b class="${avg > 0.12 ? 'up' : avg < -0.12 ? 'down' : ''}">${avg > 0.12 ? 'leaning positive' : avg < -0.12 ? 'leaning negative' : 'balanced'}</b> (${pos} positive, ${neg} negative of ${news.length})`); }
+  el.innerHTML = bits.length ? '<b>Today in one line —</b> ' + bits.join(' · ') + '.' : '';
+}
+let wOpen = false; try { wOpen = localStorage.getItem(KEY + '.wOpen') === '1'; } catch(e){}
+function wShow(){ $('wBody').hidden = !wOpen; $('wToggle').textContent = wOpen ? 'Hide history' : 'Show history'; $('wToggle').setAttribute('aria-expanded', wOpen); }
+$('wToggle').onclick = () => { wOpen = !wOpen; try { localStorage.setItem(KEY + '.wOpen', wOpen ? '1' : '0'); } catch(e){} wShow(); };
+wShow();
 let netLast = 0;
 async function netLoad(force){
   if (!force && Date.now() - netLast < 9*60*1000) return; netLast = Date.now();
   await Promise.all([netHash(), netDiff(), netMayer(), netFunding()]);
-  $('netUpd').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+  $('netUpd').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}); hzSummary();
 }
 setInterval(() => { if (!$('viewHorizon').hidden && !document.hidden) netLoad(false); }, 60*1000);
 
@@ -1115,8 +1249,7 @@ function hzTiles(){
   if (bars.length && tf === '1w'){ const w = wmaS?.data(); const lw = w && w.length ? w[w.length-1].value : null; const p = live ?? bars[bars.length-1].close;
     if (lw) tiles.push(['vs 200-week WMA', `${(p/lw).toFixed(2)}×`, `WMA ${money(lw,0)} · ${pct((p/lw-1)*100)}`]); }
   { const hr = whales.filter(w => Date.now() - w.t < 3600e3); tiles.push(['Whales, last hour', `${hr.length}`, `${fmtBtc(hr.reduce((a,w) => a + w.btc, 0))} moved · from ${wMin} BTC`]); }
-  if (c.held > 0 && live != null){ const u = c.held*live - c.basis, up = c.basis ? u/c.basis*100 : NaN;
-    tiles.push(['Your unrealised P&L', money(u), `<span class="${cls(up)}">${pct(up)}</span>`]); }
+  hzSummary();
   $('hzTiles').innerHTML = tiles.length ? tiles.map(([l,v,s]) => `<div class="hz-tile"><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('') : '<div class="hz-tile"><span>Gauges</span><b>–</b><small>Couldn’t reach the data sources yet.</small></div>';
 }
 /* --- Whale watch: live stream of new (unconfirmed) Bitcoin transactions ---
@@ -1450,7 +1583,7 @@ async function fetchPrice(){
     else setDot('off', 'No price source reachable (' + priceFails + ' tries). ' + e.message);
   }
   priceBusy = false;
-  render();
+  render(); paCheck();
 }
 function pulse(){ for (const el of [$('livePrice'), $('dot')]){ el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); } }
 function setDot(st, tip){ const d = $('dot'); d.classList.toggle('on', st === 'ok'); d.classList.toggle('backup', st === 'backup'); d.title = tip; $('srcLab').textContent = priceSrc ? 'via ' + priceSrc : ''; }
@@ -1610,7 +1743,8 @@ async function buildChart(){
 }
 function applyData(){
   const closes = bars.map(b => b.close);
-  wmaS.setData(wma(closes, 200).map(([i,v]) => ({time: bars[i].time, value: v})));
+  { const wd = wma(closes, 200).map(([i,v]) => ({time: bars[i].time, value: v})); wmaS.setData(wd);
+    if (tf === '1w' && wd.length) try { localStorage.setItem(KEY + '.wma200w', JSON.stringify({ccy: state.ccy, v: wd[wd.length-1].value})); } catch(e){} }
   volS.setData(bars.map(b => ({time:b.time, value:b.vol, color: b.close >= b.open ? 'rgba(129,199,132,0.35)' : 'rgba(178,181,190,0.22)'})));
   candleS.setData(bars.map(({time,open,high,low,close}) => ({time,open,high,low,close})));
   const r = rsi(closes, 14);
@@ -1828,7 +1962,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214202652';let busy=false;
+(function(){const BUILD='20261214203217';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
