@@ -728,7 +728,7 @@ function render(){
         <div class="stat"><span>Price paid</span><b>${money(t.price)}</b><small>${isFinite(chg) ? 'price now ' + pct(chg) : 'per BTC'}</small></div>
         <div class="stat"><span>Size</span><b>${t.amt.toFixed(8)} ₿</b><small>${money(cost)}${t.fee ? ' incl. fee' : ''}</small></div>
         <div class="stat"><span>Unrealised on it</span><b class="${cls(u)}">${isFinite(u) ? money(u) : '<span class="sk"></span>'}</b><small class="${cls(u)}">${isFinite(u) && cost > 0 ? pct(u/cost*100) : '<span class="sk"></span>'}</small></div>
-        <div class="stat"><span>Next tax-free</span><b>${nxt ? (nxtIn <= 0 ? 'Today' : nxtIn === 1 ? '1 day' : nxtIn + ' days') : 'All clear'}</b><small>${nxt ? `${sameDay.toFixed(8)} ₿ on ${esc(fmtD(nxtD))}` : 'every buy is over 6 months old'}</small></div>
+        <div class="stat"><span>Next tax-free</span><b>${nxt ? (nxtIn <= 0 ? 'Today' : nxtIn === 1 ? '1 day' : nxtIn + ' days') : 'All clear'}</b><small>${nxt ? `${sameDay.toFixed(8)} ₿ on ${esc(fmtD(nxtD))}<br>${live != null ? '≈ ' + money(sameDay*live) + ' at today’s price' : '<span class="sk"></span>'}` : 'every buy is over 6 months old'}</small></div>
       </div>`; } }
   const rPct = c.soldBasis > 0 ? c.realized/c.soldBasis*100 : NaN;
   $('sales').innerHTML = !c.sold ? '' : `<div class="lb-h"><i></i>Sales</div><div class="stats">
@@ -1962,7 +1962,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214203217';let busy=false;
+(function(){const BUILD='20261214204210';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
