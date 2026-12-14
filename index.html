@@ -124,6 +124,16 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .tcard .td{color:var(--mute);font-size:15px;line-height:1.5;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tmeta{font-size:12px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tmeta .c{font-weight:700;color:var(--acc-lt)}.tmeta .n{color:#e3b341}
+.tsig{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:12px;color:var(--mute)}
+.tone{display:inline-flex;align-items:center;gap:5px;font-weight:700;padding:2px 7px;border:1px solid var(--line)}
+.tone.pos{color:var(--up);border-color:rgba(129,199,132,.35);background:rgba(129,199,132,.08)}
+.tone.neg{color:var(--down);border-color:rgba(229,115,115,.35);background:rgba(229,115,115,.08)}
+.tone.neu{color:var(--mute)}
+.lean{display:inline-flex;align-items:center;gap:6px;cursor:help}
+.lean .pm{position:relative;width:56px;height:6px;background:linear-gradient(90deg,#3d5a9e,#4a4a5a 50%,#9e3d3d)}
+.lean .pm i{position:absolute;top:-3px;width:2px;height:12px;background:#fff;box-shadow:0 0 0 1px #000}
+.lean.nr .pm{background:#2a2a33}.lean.nr .pm i{display:none}
+.top-more .tsig{margin-top:4px}
 .top-side{display:grid;gap:16px;grid-template-rows:auto auto}
 .top-more{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);columns:2;column-gap:28px}
 .top-more li{break-inside:avoid;padding:7px 0}.top-more a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;line-height:1.35}.top-more a:hover{color:var(--acc-lt)}
@@ -946,6 +956,26 @@ setInterval(() => { if (!$('viewHorizon').hidden && !document.hidden) netLoad(fa
 /* --- Top stories --- */
 let topCat = 'All'; try { topCat = localStorage.getItem(KEY + '.topCat') || 'All'; } catch(e){}
 if (!['All','Bitcoin','Crypto','Macro'].includes(topCat)) topCat = 'All';
+/* Outlet political lean (published third-party ratings; -2 Left … 0 Center … +2 Right). Unrated outlets are shown as "not rated". */
+const LEAN = {
+  cnbc: [-1.2, 'Lean left', 'AllSides rating: Lean Left'], cnbceco: [-1.2, 'Lean left', 'AllSides rating: Lean Left'],
+  bbcbiz: [-0.6, 'Center', 'AllSides rating: Center (some Lean Left indicators)'],
+  coindesk: [0, 'Center', 'AllSides rating: Center (low confidence)'],
+  ctg: [0, 'Center', 'Media Bias/Fact Check: Least Biased']
+};
+function toneOf(i){
+  const text = (i.title + '. ' + (i.desc || '').slice(0, 400)).toLowerCase(), words = text.replace(/[^a-z\s-]/g, ' ').split(/\s+/);
+  let p = 0, n = 0; for (const w of words){ if (POS.includes(w)) p++; if (NEG.includes(w)) n++; }
+  for (const ph of ['cut rates','rate cut']) if (text.includes(ph)) p++;
+  const sc = p + n ? (p - n) / (p + n) : 0;
+  return sc > 0.2 ? ['pos', '▲ Positive'] : sc < -0.2 ? ['neg', '▼ Negative'] : ['neu', '● Neutral'];
+}
+function sigHtml(i){
+  const [tc, tl] = toneOf(i), L = LEAN[i.src];
+  const lean = L ? `<span class="lean" title="${esc(L[2] + '. Ratings describe the outlet overall, not this article.')}">Outlet lean <span class="pm"><i style="left:calc(${((L[0]+2)/4*100).toFixed(0)}% - 1px)"></i></span>${esc(L[1])}</span>`
+    : `<span class="lean nr" title="No published political-lean rating for this outlet (crypto trade press is mostly not rated).">Outlet lean <span class="pm"><i></i></span>not rated</span>`;
+  return `<div class="tsig"><span class="tone ${tc}" title="Tone of the wording in the headline and preview, not a price call">${tl}</span>${lean}</div>`;
+}
 const BTC_RX = /\b(bitcoin|btc|satoshis?|sats|lightning network|saylor|microstrategy|halving|miners?|hashrate|blackrock'?s? ibit)\b/i;
 const MACRO_RX = /\b(fed|federal reserve|fomc|powell|ecb|lagarde|boj|bank of (england|japan)|central banks?|inflation|cpi|pce|interest rates?|rate (cut|hike)s?|yields?|treasur(y|ies)|bonds?|dollar|recession|gdp|jobs report|payrolls|unemployment|tariffs?|economy|economic|stimulus|liquidity|deficit|national debt|oil prices?|stock market|markets? (sell-?off|rally)|s&p 500|nasdaq|wall street)\b/i;
 function renderTop(q){
@@ -969,10 +999,10 @@ function renderTop(q){
   const card = (i, cls) => `<article class="tcard ${cls}"><a href="${esc(i.url)}" data-u="${esc(i.url)}" target="_blank" rel="noopener noreferrer">
       ${i.img && i.img !== '#' ? `<img class="ti" src="${esc(i.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;tph&quot;>${esc(i.cat)}</div>'">` : `<div class="tph">${esc(i.cat)}</div>`}
       <div class="tmeta"><span class="c">${esc([...i.cats].join(' · '))}</span><span>${esc(i.name)}</span><span>${i.t ? esc(ago(i.t)) : ''}</span>${i.cov ? `<span class="n">also on ${i.cov} other outlet${i.cov > 1 ? 's' : ''}</span>` : ''}</div>
-      <h3 class="tt">${esc(i.title)}</h3>${cls === 'lead' && i.desc ? `<p class="td">${esc(i.desc)}</p>` : ''}</a></article>`;
+      <h3 class="tt">${esc(i.title)}</h3>${cls === 'lead' && i.desc ? `<p class="td">${esc(i.desc)}</p>` : ''}${sigHtml(i)}</a></article>`;
   $('topGrid').innerHTML = card(lead, 'lead') + rest.slice(0, 4).map(i => card(i, '')).join('');
   $('topMore').innerHTML = rest.slice(4, 14).map(i => `<li><a href="${esc(i.url)}" data-u="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>
-    <div class="hz-meta"><span class="s">${esc(i.cat)}</span><span>${esc(i.name)}</span><span>${i.t ? esc(ago(i.t)) : ''}</span></div></li>`).join('');
+    <div class="hz-meta"><span class="s">${esc(i.cat)}</span><span>${esc(i.name)}</span><span>${i.t ? esc(ago(i.t)) : ''}</span></div>${sigHtml(i)}</li>`).join('');
 }
 $('topTabs').onclick = e => { const c = e.target.closest('[data-cat]')?.dataset.cat; if (!c) return; topCat = c; try { localStorage.setItem(KEY + '.topCat', c); } catch(err){} renderTop($('hzSearch').value.trim().toLowerCase()); };
 $('topPanel').addEventListener('click', e => { const a = e.target.closest('a[data-u]'); if (!a) return;
@@ -1711,7 +1741,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214200440';let busy=false;
+(function(){const BUILD='20261214200627';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
