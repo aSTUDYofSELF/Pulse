@@ -155,6 +155,7 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .sales{margin-bottom:20px}.sales .stats{margin-bottom:0}.sales .net-row{margin-top:10px}.sales .net-row{border-color:#241c3d}.sales .net-row .stat{background:#15112a}
 .up{color:var(--up)}.down{color:var(--down)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+#viewPulse>.grid{margin-bottom:20px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
 #tv,#lc{height:560px;border-radius:8px;overflow:hidden;background:#000;position:relative}
 .tabs{display:flex;gap:4px;background:var(--field);border-radius:8px;padding:4px}
@@ -234,6 +235,7 @@ footer{color:var(--mute);font-size:13px;margin-top:20px}
 .badge{display:inline-block;padding:2px 8px;font-size:12px;font-weight:700}.badge.ok{background:rgba(129,199,132,.15);color:var(--up)}.badge.wait{background:rgba(227,179,65,.15);color:#e3b341}
 textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px ui-monospace,monospace}
 @media(max-width:900px){.grid{grid-template-columns:1fr}#tv,#lc{height:500px}}
+@media(max-width:900px){#viewPulse{display:flex;flex-direction:column}#viewPulse>*{order:5}#viewPulse>.grid{display:contents}#viewPulse>.grid>*{margin-bottom:20px}#viewPulse>.grid>section{order:0}#stats{order:1}#lastBuy{order:2}#viewPulse>.grid>aside{order:3}}
 @media(max-width:600px){.stat{flex-basis:140px;padding:14px}h1{font-size:22px}#tv,#lc{height:460px}.legend{font-size:12px}table{font-size:14px}}
 </style>
 </head>
@@ -253,10 +255,6 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
   </header>
 
 <div id="viewPulse">
-  <section class="stats" id="stats"></section>
-  <section class="lastbuy" id="lastBuy"></section>
-  <section class="panel sales" id="sales"></section>
-
   <div class="grid">
     <section class="panel">
       <div class="chart-head">
@@ -306,6 +304,10 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
       </form>
     </aside>
   </div>
+
+  <section class="stats" id="stats"></section>
+  <section class="lastbuy" id="lastBuy"></section>
+  <section class="panel sales" id="sales"></section>
 
   <section class="panel" id="pfPanel">
     <div class="chart-head">
@@ -1665,7 +1667,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214194047';let busy=false;
+(function(){const BUILD='20261214194249';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
