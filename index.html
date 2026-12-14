@@ -270,6 +270,12 @@ small .sk{width:8em;height:.75em}
 .ctxline{font-size:13px;color:var(--mute);margin:-10px 0 20px;display:flex;gap:6px 18px;flex-wrap:wrap}
 .ctxline b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 /* buy preview inside the log popup */
+.pslide{margin:-4px 0 14px}.pslide-l{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:2px}
+#pSlLab{color:var(--ink);font-weight:600}
+#fPriceR{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:linear-gradient(90deg,rgba(129,199,132,.55),#3a3550 var(--mid,50%),rgba(229,115,115,.45));outline:none;padding:0;min-height:0;border:0;margin:10px 0 4px;cursor:pointer}
+#fPriceR::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%!important;background:var(--acc-lt);border:2px solid #0b0c10;box-shadow:0 0 0 1px rgba(169,139,255,.5);transition:transform .15s ease}
+#fPriceR::-moz-range-thumb{width:16px;height:16px;border-radius:50%!important;background:var(--acc-lt);border:2px solid #0b0c10}
+#fPriceR:active::-webkit-slider-thumb{transform:scale(1.15)}
 .bprev{font-size:13px;color:var(--mute);background:#111219;border:1px solid var(--line);padding:10px 12px;margin:0 0 12px;line-height:1.55}
 .bprev b{color:var(--ink);font-variant-numeric:tabular-nums}.bprev:empty{display:none}
 /* new-row highlight */
@@ -476,6 +482,7 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
         <label class="nofee">Price per BTC (<span class="cc">EUR</span>)
           <div style="display:flex;gap:6px"><input id="fPrice" inputmode="decimal" placeholder="e.g. 82,500"><button type="button" class="btn ghost small" id="useLive" title="Use live price">Live</button></div>
         </label>
+        <div class="pslide nofee" id="pSlideWrap" hidden><input type="range" id="fPriceR" aria-label="Price slider"><div class="pslide-l"><span id="pSlMin"></span><span id="pSlLab"></span><span id="pSlMax"></span></div></div>
         <div class="two">
           <label>BTC amount<input id="fAmt" inputmode="decimal" placeholder="0.0125"></label>
           <label class="nofee"><span>Total (<span class="cc">EUR</span>)</span><input id="fTotal" inputmode="decimal" placeholder="1,000"></label>
@@ -703,9 +710,9 @@ function buyPreview(){
     if (isFinite(c.avg) && w) rows.push(`vs 200-week WMA (${money(w,0)}): <b>${x(c.avg, w)}</b> → <b class="${cls(-d)}">${x(avg, w)}</b>`);
     if (isFinite(c.avg) && sma) rows.push(`vs 200-day average (${money(sma,0)}): <b>${x(c.avg, sma)}</b> → <b class="${cls(-d)}">${x(avg, sma)}</b>`);
     if (isFinite(c.avg) && live != null) rows.push(`price vs your average: <b>${(live/c.avg).toFixed(2)}×</b> → <b class="${cls(-d)}">${(live/avg).toFixed(2)}×</b>`);
-    el.innerHTML = `After this buy: average cost <b>${money(avg)}</b>${isFinite(d) ? ` (<span class="${cls(-d)}">${d < 0 ? '−' : '+'}${money(Math.abs(d))}, ${dp < 0 ? '−' : '+'}${Math.abs(dp).toFixed(2)}%</span>)` : ''} · holdings <b>${held.toFixed(8)} ₿</b>${live != null && Math.abs(p/live - 1) > 0.002 ? ` · your price is ${Math.abs(p/live*100 - 100).toFixed(1)}% ${p < live ? 'below' : 'above'} the live price` : ''}${rows.length ? '<br>' + rows.join('<br>') : ''}`; }
+    el.innerHTML = `After this buy: average cost <b>${money(avg)}</b>${isFinite(d) ? ` (<span class="${cls(-d)}">${d < 0 ? '−' : '+'}${money(Math.abs(d))}, ${dp < 0 ? '−' : '+'}${Math.abs(dp).toFixed(2)}%</span>)` : ''}${live != null && Math.abs(p/live - 1) > 0.002 ? ` · your price is ${Math.abs(p/live*100 - 100).toFixed(1)}% ${p < live ? 'below' : 'above'} the live price` : ''}${rows.length ? '<br>' + rows.join('<br>') : ''}`; }
   else { const q = Math.min(a, c.held), r = q*p - f - q*(c.avg || 0);
-    el.innerHTML = q > 0 ? `This sale would realise about <b class="${cls(r)}">${money(r)}</b> at your average cost · holdings left <b>${(c.held - q).toFixed(8)} ₿</b>` : ''; }
+    el.innerHTML = q > 0 ? `This sale would realise about <b class="${cls(r)}">${money(r)}</b> at your average cost` : ''; }
 }
 function render(){
   const c = calc();
@@ -790,14 +797,28 @@ let lastEdited = 'amt';
 $('fAmt').oninput = () => { lastEdited = 'amt'; sync(); buyPreview(); };
 $('fTotal').oninput = () => { lastEdited = 'total'; sync(); buyPreview(); };
 $('fFee').addEventListener('input', () => buyPreview());
-$('fPrice').oninput = () => { sync(); buyPreview(); };
+$('fPrice').oninput = () => { sync(); buyPreview(); pSlideSet(); };
+function pSlideInit(){
+  const w = $('pSlideWrap'); if (live == null || editId){ w.hidden = true; return; }
+  const r = $('fPriceR'), lo = Math.floor(live*0.5), hi = Math.ceil(live*1.3), step = Math.max(1, Math.round(live/2000));
+  r.min = lo; r.max = hi; r.step = step; r.style.setProperty('--mid', ((live-lo)/(hi-lo)*100).toFixed(1) + '%');
+  $('pSlMin').textContent = money(lo,0); $('pSlMax').textContent = money(hi,0); w.hidden = false; pSlideSet();
+}
+function pSlideSet(){
+  if (live == null || $('pSlideWrap').hidden) return;
+  const p = num($('fPrice').value), r = $('fPriceR');
+  r.value = p > 0 ? Math.min(+r.max, Math.max(+r.min, p)) : live;
+  const v = p > 0 ? p : live, d = (v/live - 1)*100;
+  $('pSlLab').textContent = p > 0 ? (Math.abs(d) < 0.05 ? 'at live price' : `${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(1)}% vs live`) : 'drag to set a price';
+}
+$('fPriceR').oninput = () => { $('fPrice').value = (+$('fPriceR').value).toFixed(2); sync(); buyPreview(); pSlideSet(); };
 function sync(){
   const p = num($('fPrice').value);
   if (!(p > 0)) return;
   if (lastEdited === 'amt'){ const a = num($('fAmt').value); $('fTotal').value = a > 0 ? (a*p).toFixed(2) : ''; }
   else { const t = num($('fTotal').value); $('fAmt').value = t > 0 ? (t/p).toFixed(8) : ''; }
 }
-$('useLive').onclick = () => { if (live != null){ $('fPrice').value = live.toFixed(2); sync(); buyPreview(); } else $('err').textContent = 'Live price not available yet.'; };
+$('useLive').onclick = () => { if (live != null){ $('fPrice').value = live.toFixed(2); sync(); buyPreview(); pSlideSet(); } else $('err').textContent = 'Live price not available yet.'; };
 
 let editCcy = null; const formCcy = () => editId && editCcy ? editCcy : state.ccy;
 function resetForm(){
@@ -805,7 +826,7 @@ function resetForm(){
   lastEdited = 'amt'; setType('buy'); if ($('bPrev')) $('bPrev').innerHTML = '';
 }
 let lmT = 0;
-const openLog = () => { clearTimeout(lmT); $('err').textContent = ''; $('logModal').classList.remove('out'); $('logModal').classList.add('on'); };
+const openLog = () => { clearTimeout(lmT); $('err').textContent = ''; pSlideInit(); $('logModal').classList.remove('out'); $('logModal').classList.add('on'); };
 const hideLog = () => { const m = $('logModal'); if (!m.classList.contains('on') || m.classList.contains('out')) return; m.classList.add('out'); lmT = setTimeout(() => m.classList.remove('on','out'), 200); };
 const closeLog = () => { hideLog(); resetForm(); render(); };
 $('cancelEdit').onclick = closeLog; $('logClose').onclick = closeLog;
@@ -1972,7 +1993,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214204712';let busy=false;
+(function(){const BUILD='20261214204915';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
