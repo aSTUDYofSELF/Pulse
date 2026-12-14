@@ -149,9 +149,9 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .stat b{display:block;font-size:clamp(19px,2vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}
 .stat small{font-size:13px;font-variant-numeric:tabular-nums}
 .stat.hero b{color:var(--acc-lt)}
-.lastbuy{margin-bottom:20px}.lastbuy:empty{display:none}.lastbuy .stats{margin-bottom:0;border-color:#241c3d}.lastbuy .stat{background:#15112a}
-.lastbuy .lb-h{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;margin:0 0 8px}.lastbuy .lb-h i{width:6px;height:6px;border-radius:50%!important;background:var(--acc-lt);display:inline-block}
-.lastbuy .days b{color:var(--acc-lt)}
+.lastbuy{margin-bottom:20px}.lastbuy:empty{display:none}.lastbuy .stats{margin-bottom:0;border-color:#1d3a2a;background:#1d3a2a}.lastbuy .stat{background:#0e1d16}
+.lastbuy .lb-h{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;margin:0 0 8px}.lastbuy .lb-h i{width:6px;height:6px;border-radius:50%!important;background:var(--up);display:inline-block}
+.lastbuy .days b{color:var(--up)}.lastbuy .stat>span{color:#8fb3a0}
 .sales{margin-bottom:20px}.sales .stats{margin-bottom:0}.sales .net-row{margin-top:10px}.sales .net-row{border-color:#241c3d}.sales .net-row .stat{background:#15112a}
 .up{color:var(--up)}.down{color:var(--down)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
@@ -1675,7 +1675,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214194559';let busy=false;
+(function(){const BUILD='20261214195131';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
