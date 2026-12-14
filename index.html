@@ -249,7 +249,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 th{color:var(--mute);font-weight:500;font-size:13px}
 th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
-td.note{text-align:left;color:var(--mute);white-space:normal;max-width:220px}
+td.note{text-align:left;color:var(--mute);max-width:170px;cursor:default}
+td.note span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.note.open span{white-space:normal}
+.led-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0 0;border-top:1px solid var(--line);margin-top:2px;font-size:13px;color:var(--mute)}
+.led-foot .tools{gap:6px}
 .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700;background:rgba(111,72,207,.2);color:var(--acc-lt)}
 .tag.sell{background:rgba(229,115,122,.14);color:var(--down)}
 .rowbtn{background:none;border:0;color:var(--mute);cursor:pointer;font:14px Archivo,sans-serif;min-height:36px;padding:0 6px}
@@ -470,6 +474,8 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
 <script>
 {
 const KEY = 'btcTracker.v1';
+const LED_N = 8; let ledAll = false, ledFees = false;
+try { ledFees = localStorage.getItem(KEY + '.ledFees') === '1'; } catch(e){}
 /* Coinbase order history (USDC ≈ USD). The two EUR orders are converted at the ECB reference rate (May 15: 1.1628, Jun 5: 1.1640). */
 const SEED = []; // phone/web version: no trades built in — restore them with Backup / restore
 /* Ledger reconciliation (3 Dec 2026): network fees on Coinbase <-> Ledger transfers, plus two buys missing from the
@@ -641,19 +647,22 @@ function render(){
   if (typeof hzG !== 'undefined' && Object.keys(hzG).length && !$('viewHorizon').hidden) hzTiles();
   if (document.querySelector('#ledger [data-armed]')) return;
   const txs = [...state.txs].map(t => ({...dv(t), _o: t})).sort((a,b)=> b.date.localeCompare(a.date) || b.created - a.created);
+  const nFee = txs.filter(t => t.type === 'fee').length, vis = ledFees ? txs : txs.filter(t => t.type !== 'fee'), shown = ledAll ? vis : vis.slice(0, LED_N);
   if (!txs.length){
     $('ledger').innerHTML = `<div class="empty">No transactions yet. Tap “+ Log transaction” to add your first purchase.<br><button class="btn ghost small" id="sample">Try with sample data</button></div>`;
     $('sample').onclick = loadSample; return;
   }
   $('ledger').innerHTML = taxNote(c) + `<table><thead><tr><th>Date</th><th>Type</th><th>BTC</th><th>Price</th><th>Total</th><th>Fee</th><th>Realised</th><th>Unrealised</th><th>Held</th><th>Note</th><th></th></tr></thead><tbody>${
-    txs.map(t => { const r = c.rows.get(t.id); return `<tr>
+    shown.map(t => { const r = c.rows.get(t.id); return `<tr>
       <td>${esc(t.date)}</td><td><span class="tag ${t.type}">${t.type==='sell'?'Sell':t.type==='fee'?'Fee':'Buy'}</span></td>
       <td>${t.type==='fee'?'−':''}${t.amt.toFixed(8)}</td><td>${t.type==='fee'?'–':money(t.price)}${t._o.ccy && t._o.ccy !== state.ccy && t.type !== 'fee' ? `<br><small class="src">${new Intl.NumberFormat('en-GB',{style:'currency',currency:t._o.ccy,currencyDisplay:'narrowSymbol'}).format(t._o.price)} orig.</small>` : ''}</td><td>${t.type==='fee'?'–':money(t.amt*t.price)}</td><td>${t.fee?money(t.fee):'–'}</td>
       <td class="${cls(r?.pnl)}">${isFinite(r?.pnl)?money(r.pnl):''}</td>${(() => { if (t.type !== 'buy' || live == null) return '<td></td>';
         const cost = t.amt*t.price + t.fee, u = t.amt*live - cost, up = cost > 0 ? u/cost*100 : NaN;
-        return `<td class="${cls(u)}">${money(u)}<br><small>${pct(up)}</small></td>`; })()}<td class="held">${heldCell(t)}</td><td class="note">${esc(t.note)}</td>
+        return `<td class="${cls(u)}">${money(u)}<br><small>${pct(up)}</small></td>`; })()}<td class="held">${heldCell(t)}</td><td class="note" title="${esc(t.note)}"><span>${esc(t.note)}</span></td>
       <td>${t.txid ? `<button class="rowbtn txb" data-tx="${esc(t.txid)}" title="Show on-chain data">Tx</button>` : ''}<button class="rowbtn" data-edit="${esc(t.id)}">Edit</button><button class="rowbtn" data-del="${esc(t.id)}">Delete</button></td></tr>`; }).join('')
-  }</tbody></table>`;
+  }</tbody></table>
+  <div class="led-foot"><span>Showing ${shown.length} of ${vis.length} ${ledFees ? 'entries' : 'trades'}${!ledFees && nFee ? ` · ${nFee} network fee${nFee > 1 ? 's' : ''} hidden` : ''}</span>
+    <div class="tools">${vis.length > LED_N ? `<button class="btn ghost small" data-led="all">${ledAll ? 'Show fewer' : `Show all ${vis.length}`}</button>` : ''}${nFee ? `<button class="btn ghost small" data-led="fees">${ledFees ? 'Hide network fees' : 'Show network fees'}</button>` : ''}</div></div>`;
 }
 
 function setType(t){
@@ -712,6 +721,10 @@ $('form').onsubmit = e => {
 };
 
 $('ledger').onclick = e => {
+  const lb = e.target.closest('[data-led]');
+  if (lb){ if (lb.dataset.led === 'all'){ const wasAll = ledAll; ledAll = !ledAll; render(); if (wasAll) $('ledger').closest('.ledger').scrollIntoView({behavior:'smooth', block:'start'}); }
+    else { ledFees = !ledFees; try { localStorage.setItem(KEY + '.ledFees', ledFees ? '1' : '0'); } catch(err){} render(); } return; }
+  const nc = e.target.closest('td.note'); if (nc){ nc.classList.toggle('open'); return; }
   const d = e.target.dataset;
   if (d.del){
     if (e.target.dataset.armed){ state.txs = state.txs.filter(t => t.id !== d.del); save(); render(); }
@@ -1815,7 +1828,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214201927';let busy=false;
+(function(){const BUILD='20261214202652';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
