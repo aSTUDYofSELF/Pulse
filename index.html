@@ -580,7 +580,7 @@ function render(){
   const unrealPct = c.basis > 0 ? unreal/c.basis*100 : NaN;
   const vsAvg = live != null && isFinite(c.avg) ? (live/c.avg-1)*100 : NaN;
   $('stats').innerHTML = [
-    ['Holdings', btc(c.held), `${state.txs.length} transaction${state.txs.length===1?'':'s'}`, ''],
+    ['Holdings', btc(c.held), `${Math.round(c.held*1e8).toLocaleString('en-US')} sats`, ''],
     ['Average cost', money(c.avg), isFinite(vsAvg) ? `price is ${pct(vsAvg)} vs avg` : 'per BTC, fees included', cls(vsAvg), 'hero'],
     ['Cost basis', money(c.basis), `total ever spent ${money(c.spent,0)}`, ''],
     ['Current value', money(value), live!=null ? `at ${money(live,0)}` : 'waiting for price', ''],
@@ -1699,7 +1699,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214195514';let busy=false;
+(function(){const BUILD='20261214195649';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
