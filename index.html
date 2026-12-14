@@ -231,6 +231,18 @@ td.note{text-align:left;color:var(--mute);white-space:normal;max-width:220px}
 .tag.sell{background:rgba(229,115,122,.14);color:var(--down)}
 .rowbtn{background:none;border:0;color:var(--mute);cursor:pointer;font:14px Archivo,sans-serif;min-height:36px;padding:0 6px}
 .rowbtn:hover{color:var(--ink)}
+.btn,.tabs button,.seg button,.rowbtn,.hz-chips button,.views a,select{transition:background-color .22s ease,border-color .22s ease,color .22s ease,filter .22s ease,box-shadow .22s ease,transform .12s ease}
+@media(hover:hover){
+.btn:not(.ghost):hover{filter:brightness(1.12);box-shadow:0 0 0 1px rgba(169,139,255,.25),0 4px 16px -6px rgba(111,72,207,.55)}
+.btn.ghost:hover{background:#17151f;border-color:rgba(169,139,255,.35)}
+.tabs button:not(.on):hover,.seg button:not(.on):hover{color:var(--ink);background:rgba(255,255,255,.04)}
+#tfs button:not(.on):hover{background:none;color:var(--ink)}
+.hz-chips button:hover{color:var(--ink);border-color:rgba(169,139,255,.35)}
+select:hover{border-color:rgba(169,139,255,.35)}
+.rowbtn[data-del]:not([data-armed]):hover{color:var(--down)}
+}
+.btn:active,.tabs button:active,.seg button:active,.hz-chips button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.btn,.tabs button,.seg button,.rowbtn,.hz-chips button,.views a,select{transition:none}.btn:active,.tabs button:active,.seg button:active,.hz-chips button:active{transform:none}}
 .empty{text-align:center;color:var(--mute);padding:36px 12px}
 .empty .btn{margin-top:12px}
 footer{color:var(--mute);font-size:13px;margin-top:20px}
@@ -1687,7 +1699,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214195315';let busy=false;
+(function(){const BUILD='20261214195514';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
