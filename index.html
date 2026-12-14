@@ -149,6 +149,9 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .stat b{display:block;font-size:clamp(19px,2vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}
 .stat small{font-size:13px;font-variant-numeric:tabular-nums}
 .stat.hero b{color:var(--acc-lt)}
+.lastbuy{margin-bottom:20px}.lastbuy:empty{display:none}.lastbuy .stats{margin-bottom:0;border-color:#241c3d}.lastbuy .stat{background:#15112a}
+.lastbuy .lb-h{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;margin:0 0 8px}.lastbuy .lb-h i{width:6px;height:6px;border-radius:50%!important;background:var(--acc-lt);display:inline-block}
+.lastbuy .days b{color:var(--acc-lt)}
 .sales{margin-bottom:20px}.sales .stats{margin-bottom:0}.sales .net-row{margin-top:10px}.sales .net-row{border-color:#241c3d}.sales .net-row .stat{background:#15112a}
 .up{color:var(--up)}.down{color:var(--down)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
@@ -158,7 +161,7 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .tabs button{min-height:36px;border:0;background:none;color:var(--mute);font:600 14px Archivo,sans-serif;border-radius:6px;padding:0 12px;cursor:pointer}
 .tabs button.on{background:var(--navy);color:var(--ink)}
 /* Privacy mode: only the net unrealised P&L stays visible */
-body.private #pfPanel,body.private #sales,body.private .ledger,body.private aside.panel,body.private .stat:not(.keep),body.private #avgNote{display:none}
+body.private #pfPanel,body.private #lastBuy,body.private #sales,body.private .ledger,body.private aside.panel,body.private .stat:not(.keep),body.private #avgNote{display:none}
 body.private .grid{grid-template-columns:minmax(0,1fr)}
 body.private .stats{max-width:360px}
 #privBtn.on{background:rgba(111,72,207,.25);border-color:#6f48cf;color:#fff}
@@ -251,6 +254,7 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
 
 <div id="viewPulse">
   <section class="stats" id="stats"></section>
+  <section class="lastbuy" id="lastBuy"></section>
   <section class="panel sales" id="sales"></section>
 
   <div class="grid">
@@ -555,6 +559,19 @@ function render(){
     ['Current value', money(value), live!=null ? `at ${money(live,0)}` : 'waiting for price', ''],
     ['Unrealised P&L', money(unreal), pct(unrealPct), cls(unrealPct), 'keep'],
   ].map(([l,v,s,sc,x]) => `<div class="stat ${x||''}"><span>${l}</span><b>${v}</b><small class="${sc}">${s}</small></div>`).join('');
+  { const buys = state.txs.filter(t => t.type === 'buy');
+    if (!buys.length) $('lastBuy').innerHTML = '';
+    else { const lb = buys.reduce((a,b) => b.date > a.date || (b.date === a.date && (b.created||0) > (a.created||0)) ? b : a), t = dv(lb);
+      const days = Math.round((new Date(today()+'T12:00') - new Date(lb.date+'T12:00')) / 864e5);
+      const cost = t.amt*t.price + (t.fee||0), chg = live != null && t.price > 0 ? (live/t.price-1)*100 : NaN, u = live != null ? t.amt*live - cost : NaN;
+      const dTxt = days <= 0 ? 'Today' : days === 1 ? '1 day' : days + ' days';
+      const dl = new Date(lb.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+      $('lastBuy').innerHTML = `<div class="lb-h"><i></i>Latest purchase</div><div class="stats">
+        <div class="stat days"><span>Since last buy</span><b>${dTxt}</b><small>${days > 0 ? 'ago · ' : ''}${dl}</small></div>
+        <div class="stat"><span>Price paid</span><b>${money(t.price)}</b><small>${isFinite(chg) ? 'price now ' + pct(chg) : 'per BTC'}</small></div>
+        <div class="stat"><span>Size</span><b>${t.amt.toFixed(8)} ₿</b><small>${money(cost)}${t.fee ? ' incl. fee' : ''}</small></div>
+        <div class="stat"><span>Unrealised on it</span><b class="${cls(u)}">${money(u)}</b><small class="${cls(u)}">${isFinite(u) && cost > 0 ? pct(u/cost*100) : 'waiting for price'}</small></div>
+      </div>`; } }
   const rPct = c.soldBasis > 0 ? c.realized/c.soldBasis*100 : NaN;
   $('sales').innerHTML = `<h2>Sales</h2>
     <div class="stats sales-row">
@@ -1648,7 +1665,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261213191452';let busy=false;
+(function(){const BUILD='20261214194047';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
