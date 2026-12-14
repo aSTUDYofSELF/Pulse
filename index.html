@@ -346,8 +346,6 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
   </header>
 
 <div id="viewPulse">
-  <section class="stats" id="stats"></section>
-  <div class="ctxline" id="ctxLine"></div>
   <div class="grid">
     <section class="panel" id="chartPanel">
       <div class="chart-head">
@@ -372,6 +370,8 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
 
   </div>
 
+  <section class="stats" id="stats"></section>
+  <div class="ctxline" id="ctxLine"></div>
   <section class="lastbuy" id="lastBuy"></section>
   <section class="sales" id="sales"></section>
 
@@ -1962,7 +1962,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214204210';let busy=false;
+(function(){const BUILD='20261214204336';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
