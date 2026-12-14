@@ -661,6 +661,11 @@ function calc(){
   return {held, basis, avg: held>0 ? basis/held : NaN, realized, bought, spent, sold, proceeds, gross, saleFees, soldBasis, rows};
 }
 
+function ctxRefs(){
+  const sma = daily.length >= 200 ? daily.slice(-200).reduce((a,d) => a + d.close, 0) / 200 : null;
+  let w = null; try { const o = JSON.parse(localStorage.getItem(KEY + '.wma200w') || 'null'); if (o && o.ccy === state.ccy) w = o.v; } catch(e){}
+  return {sma, w};
+}
 function ctxLine(c){
   const el = $('ctxLine'); if (!el) return;
   const parts = [];
@@ -692,8 +697,13 @@ function buyPreview(){
   const p = num($('fPrice').value), a = num($('fAmt').value), f = num($('fFee').value) || 0;
   if (editId || !(p > 0) || !(a > 0) || type === 'fee' || formCcy() !== state.ccy){ el.innerHTML = ''; return; }
   const c = calc();
-  if (type === 'buy'){ const held = c.held + a, avg = (c.basis + a*p + f) / held, d = avg - c.avg;
-    el.innerHTML = `After this buy: average cost <b>${money(avg)}</b>${isFinite(d) ? ` (<span class="${cls(-d)}">${d < 0 ? '−' : '+'}${money(Math.abs(d))}</span>)` : ''} · holdings <b>${held.toFixed(8)} ₿</b>${live != null && Math.abs(p/live - 1) > 0.002 ? ` · your price is ${Math.abs(p/live*100 - 100).toFixed(1)}% ${p < live ? 'below' : 'above'} the live price` : ''}`; }
+  if (type === 'buy'){ const held = c.held + a, avg = (c.basis + a*p + f) / held, d = avg - c.avg, dp = isFinite(d) && c.avg ? d / c.avg * 100 : NaN;
+    const {sma, w} = ctxRefs(), x = (v, ref) => (v/ref).toFixed(2) + '×';
+    const rows = [];
+    if (isFinite(c.avg) && w) rows.push(`vs 200-week WMA (${money(w,0)}): <b>${x(c.avg, w)}</b> → <b class="${cls(-d)}">${x(avg, w)}</b>`);
+    if (isFinite(c.avg) && sma) rows.push(`vs 200-day average (${money(sma,0)}): <b>${x(c.avg, sma)}</b> → <b class="${cls(-d)}">${x(avg, sma)}</b>`);
+    if (isFinite(c.avg) && live != null) rows.push(`price vs your average: <b>${(live/c.avg).toFixed(2)}×</b> → <b class="${cls(-d)}">${(live/avg).toFixed(2)}×</b>`);
+    el.innerHTML = `After this buy: average cost <b>${money(avg)}</b>${isFinite(d) ? ` (<span class="${cls(-d)}">${d < 0 ? '−' : '+'}${money(Math.abs(d))}, ${dp < 0 ? '−' : '+'}${Math.abs(dp).toFixed(2)}%</span>)` : ''} · holdings <b>${held.toFixed(8)} ₿</b>${live != null && Math.abs(p/live - 1) > 0.002 ? ` · your price is ${Math.abs(p/live*100 - 100).toFixed(1)}% ${p < live ? 'below' : 'above'} the live price` : ''}${rows.length ? '<br>' + rows.join('<br>') : ''}`; }
   else { const q = Math.min(a, c.held), r = q*p - f - q*(c.avg || 0);
     el.innerHTML = q > 0 ? `This sale would realise about <b class="${cls(r)}">${money(r)}</b> at your average cost · holdings left <b>${(c.held - q).toFixed(8)} ₿</b>` : ''; }
 }
@@ -1962,7 +1972,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214204336';let busy=false;
+(function(){const BUILD='20261214204712';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
