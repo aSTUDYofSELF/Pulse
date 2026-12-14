@@ -91,7 +91,13 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .netp{margin-bottom:14px;padding:18px}
 .net-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
 .ncard{background:var(--panel);padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;min-height:230px}
-.ncard .nl{color:var(--mute);font-size:13px}
+.ncard .nl{color:var(--mute);font-size:13px;padding-right:26px}
+.ncard{position:relative}
+.ninfo{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%!important;border:1px solid #3a3550;color:var(--mute);font:700 11px/16px Archivo,sans-serif;text-align:center;cursor:help;outline:none;transition:color .2s ease,border-color .2s ease,background-color .2s ease;z-index:2;user-select:none}
+.ninfo:hover,.ninfo:focus{color:var(--ink);border-color:var(--acc-lt);background:rgba(169,139,255,.12)}
+.ntip{position:absolute;top:26px;right:-4px;width:min(260px,72vw);background:#15112a;border:1px solid #2c2448;color:var(--ink);font:400 13px/1.5 Archivo,sans-serif;text-align:left;padding:10px 12px;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .18s ease,transform .18s ease,visibility .18s;box-shadow:0 10px 30px -10px rgba(0,0,0,.8);pointer-events:none}
+.ntip b{display:block;font-weight:700;margin-bottom:3px;color:var(--acc-lt)}
+.ninfo:hover .ntip,.ninfo:focus .ntip{opacity:1;visibility:visible;transform:none}
 .ncard .nv{font-size:clamp(20px,2vw,26px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ncard .nv small{font-size:13px;font-weight:600;color:var(--mute)}
 .ncard .ns{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -820,7 +826,15 @@ function sparkSvg(series, lo, hi){ // series: [{v:[numbers], c:color, w:width, d
   return `<svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none">${series.map(s => `<polyline fill="none" stroke="${s.c}" stroke-width="${s.w||1.5}" ${s.dash ? 'stroke-dasharray="4 3"' : ''} vector-effect="non-scaling-stroke" points="${s.v.map((v,i) => Number.isFinite(v) ? X(i).toFixed(1)+','+Y(v).toFixed(1) : '').filter(Boolean).join(' ')}"/>`).join('')}</svg>`;
 }
 const smaArr = (a, n) => a.map((_, i) => i < n-1 ? NaN : a.slice(i-n+1, i+1).reduce((x,y) => x+y, 0)/n);
-const card = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+const NC_INFO = {
+  'nc-hash': ['Hashrate · Hash Ribbons', 'Hashrate is the total computing power securing Bitcoin. Hash Ribbons compare its 30- and 60-day averages: when the short one dips below, miners are under stress (capitulation). When it crosses back up, that recovery has historically been a good long-term buy signal.'],
+  'nc-diff': ['Difficulty adjustment', 'Every 2,016 blocks (about 2 weeks) Bitcoin retunes how hard it is to mine, so blocks keep coming every ~10 minutes. A big drop means miners switched off — often after a price fall; a rise means more miners joined.'],
+  'nc-mayer': ['Mayer Multiple', 'Today’s price divided by its 200-day average. Below 1 means BTC trades under its long-term trend (historically cheap, under 0.8 very cheap); above 2.4 has usually marked overheated tops.'],
+  'nc-fund': ['Funding rate · Open interest', 'Funding is the fee futures traders pay every 8 hours to keep their bets open: positive means longs pay shorts (bullish crowd), negative means shorts pay longs. Open interest is how much money sits in open futures — rising means more leverage.']
+};
+const ncInfo = id => NC_INFO[id] ? `<span class="ninfo" tabindex="0" role="button" aria-label="About ${esc(NC_INFO[id][0])}">i<span class="ntip" role="tooltip"><b>${esc(NC_INFO[id][0])}</b>${esc(NC_INFO[id][1])}</span></span>` : '';
+const card = (id, html) => { const el = $(id); if (el) el.innerHTML = ncInfo(id) + html; };
+Object.keys(NC_INFO).forEach(id => { const el = $(id); if (el && !el.querySelector('.ninfo')) el.insertAdjacentHTML('afterbegin', ncInfo(id)); });
 const stateTag = (cls, txt) => `<span class="nstate ${cls}">${esc(txt)}</span>`;
 
 async function netHash(){
@@ -1697,7 +1711,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214200319';let busy=false;
+(function(){const BUILD='20261214200440';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
