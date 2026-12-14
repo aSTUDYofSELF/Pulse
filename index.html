@@ -157,6 +157,16 @@ h2{font-size:18px;margin:0 0 14px;font-weight:700}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 #viewPulse>.grid{margin-bottom:20px;grid-template-columns:minmax(0,1fr)}
 .modal .logp{width:min(440px,100%);max-height:92vh;overflow:auto}
+#logModal{backdrop-filter:blur(0px);-webkit-backdrop-filter:blur(0px)}
+#logModal.on{animation:lmFade .28s ease-out both;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#logModal.on .logp{animation:lmPop .46s cubic-bezier(.34,1.56,.64,1) both;transform-origin:50% 60%}
+#logModal.out{animation:lmFadeOut .2s ease-in both}
+#logModal.out .logp{animation:lmPopOut .2s cubic-bezier(.4,0,1,1) both}
+@keyframes lmFade{from{background:rgba(0,0,0,0)}to{background:rgba(0,0,0,.6)}}
+@keyframes lmFadeOut{from{background:rgba(0,0,0,.6)}to{background:rgba(0,0,0,0)}}
+@keyframes lmPop{0%{opacity:0;transform:translateY(18px) scale(.86)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes lmPopOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px) scale(.94)}}
+@media(prefers-reduced-motion:reduce){#logModal.on,#logModal.on .logp,#logModal.out,#logModal.out .logp{animation-duration:.01s}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
 #tv,#lc{height:560px;border-radius:8px;overflow:hidden;background:#000;position:relative}
 .tabs{display:flex;gap:4px;background:var(--field);border-radius:8px;padding:4px}
@@ -637,12 +647,14 @@ function resetForm(){
   editId = null; editCcy = null; $('form').reset(); $('fDate').value = today(); $('err').textContent = '';
   lastEdited = 'amt'; setType('buy');
 }
-const openLog = () => { $('err').textContent = ''; $('logModal').classList.add('on'); };
-const closeLog = () => { $('logModal').classList.remove('on'); resetForm(); render(); };
+let lmT = 0;
+const openLog = () => { clearTimeout(lmT); $('err').textContent = ''; $('logModal').classList.remove('out'); $('logModal').classList.add('on'); };
+const hideLog = () => { const m = $('logModal'); if (!m.classList.contains('on') || m.classList.contains('out')) return; m.classList.add('out'); lmT = setTimeout(() => m.classList.remove('on','out'), 200); };
+const closeLog = () => { hideLog(); resetForm(); render(); };
 $('cancelEdit').onclick = closeLog; $('logClose').onclick = closeLog;
 $('logBtn2').onclick = () => { if (editId) resetForm(); openLog(); };
 $('logModal').addEventListener('click', e => { if (e.target.id === 'logModal') closeLog(); });
-window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('logModal').classList.contains('on')) closeLog(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('logModal').classList.contains('on') && !$('logModal').classList.contains('out')) closeLog(); });
 
 $('form').onsubmit = e => {
   e.preventDefault();
@@ -661,7 +673,7 @@ $('form').onsubmit = e => {
   const tx = {id: editId || Date.now().toString(36)+Math.random().toString(36).slice(2,6), type, date, price: type === 'fee' ? 0 : price, amt, fee: type === 'fee' ? 0 : fee, ccy: formCcy(), note: $('fNote').value.trim(), txid,
     created: editId ? (state.txs.find(t=>t.id===editId)?.created ?? Date.now()) : Date.now()};
   state.txs = editId ? state.txs.map(t => t.id === editId ? tx : t) : [...state.txs, tx];
-  save(); $('logModal').classList.remove('on'); resetForm(); render();
+  save(); hideLog(); resetForm(); render();
 };
 
 $('ledger').onclick = e => {
@@ -1675,7 +1687,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261214195131';let busy=false;
+(function(){const BUILD='20261214195315';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
