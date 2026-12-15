@@ -447,7 +447,6 @@ textarea{width:100%;min-height:160px;background:var(--field);color:var(--ink);bo
 <div id="viewHorizon" hidden>
   <section class="hz-head">
     <div><h2 class="hz-title">Horizon</h2><p class="hint" style="margin:0">Control centre — market gauges, cycle and how BTC moves with other markets</p></div>
-    <div class="hz-controls"><button class="btn ghost small" id="hzRefresh">Refresh</button></div>
   </section>
   <section class="panel netp" id="netPanel">
     <div class="chart-head" style="margin-bottom:12px">
@@ -1724,7 +1723,6 @@ function showView(v){
   else requestAnimationFrame(() => { try { chart?.timeScale().applyOptions({}); } catch(e){} });
 }
 window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
-$('hzRefresh').onclick = () => { hzGauges(); netLoad(true); corrLoad(true); };
 $('nwRefresh').onclick = () => hzLoadNews(true);
 $('hzSearch').addEventListener('input', hzRender);
 $('hzChips').onclick = e => { const id = e.target.closest('[data-src]')?.dataset.src; if (!id) return;
@@ -2165,7 +2163,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261215225818';let busy=false;
+(function(){const BUILD='20261215225955';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
