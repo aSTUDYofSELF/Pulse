@@ -450,6 +450,12 @@ header .live>span:not(.dot):not(.src){font-size:13px}
 header .live b{font-size:18px;min-width:0}
 #ccy{-webkit-appearance:none;appearance:none;flex:none;width:auto;border-radius:0;padding:0 24px 0 10px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8e99' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 8px center/9px 6px}
 }
+/* hdr2 phone */
+@media(max-width:600px){
+header{position:relative;flex-direction:column;align-items:flex-start!important;justify-content:center;gap:3px!important;padding-top:14px;padding-bottom:12px}
+header .live{flex:none;padding-right:84px}
+#ccy{position:absolute;right:max(2.5vw,16px);top:50%;transform:translateY(-50%);margin:0}
+}
 </style>
 </head>
 <body>
@@ -2377,7 +2383,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261215233647';let busy=false;
+(function(){const BUILD='20261215233817';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
