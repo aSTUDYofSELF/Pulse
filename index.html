@@ -435,6 +435,11 @@ html.phone .gnav>a.on{color:#fff;font-weight:700;letter-spacing:.01em}
 html.phone .gnav>a.on svg{color:#d9ccff!important;filter:drop-shadow(0 0 6px rgba(169,139,255,.6))}
 html.phone .gnav>a:not(.on):not(.hot),html.phone .gnav>button:not([aria-pressed="true"]):not(.hot){color:rgba(232,233,236,.62)}
 }
+/* ccy phone */
+@media(max-width:600px){
+header .live{flex:1;min-width:0}
+#ccy{margin-left:auto;min-height:28px!important;height:28px;padding:0 22px 0 9px;font-size:13px;background-position:right 7px center;background-size:10px}
+}
 </style>
 </head>
 <body>
@@ -2362,7 +2367,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261215233318';let busy=false;
+(function(){const BUILD='20261215233508';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
