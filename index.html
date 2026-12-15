@@ -409,6 +409,7 @@ html.phone .gnav.mini svg{width:20px;height:20px}
 .hz-tile small{display:block;font-size:11.5px;line-height:1.35}
 .hz-tile:last-child:nth-child(odd){grid-column:1/-1}
 }
+@media(max-width:820px){html.phone .gnav.sync .gnav-ind{transition:background-color .2s,top .4s,bottom .4s}}
 </style>
 </head>
 <body>
@@ -1676,15 +1677,21 @@ GN.addEventListener('dragstart', e => e.preventDefault()); GN.querySelectorAll('
 const gnAt = x => { const r = GN.getBoundingClientRect(); return document.elementFromPoint(Math.min(Math.max(x, r.left + 2), r.right - 2), r.top + r.height / 2)?.closest('#gnav a, #gnav button'); };
 GN.addEventListener('pointerdown', e => { const it = e.target.closest('a,button'); if (!it) return;
   gnDrag = {id: e.pointerId, cur: it}; try { GN.setPointerCapture(e.pointerId); } catch(_){}
-  GN.classList.add('drag'); GN.classList.remove('mini'); gnPlace(it); });
+  GN.classList.add('drag'); gnMini(false); gnPlace(it); });
 GN.addEventListener('pointermove', e => { if (!gnDrag) return; const el = gnAt(e.clientX);
   if (el && el !== gnDrag.cur){ gnDrag.cur = el; gnPlace(el); try { navigator.vibrate?.(6); } catch(_){} } });
 GN.addEventListener('pointerup', e => { if (!gnDrag) return; const el = gnDrag.cur; gnDrag = null; GN.classList.remove('drag'); GN._skip = true; setTimeout(() => GN._skip = false, 400); gnavAct(el); });
 GN.addEventListener('pointercancel', () => { gnDrag = null; GN.classList.remove('drag'); gnHome(); });
 GN.addEventListener('transitionend', e => { if (e.target === GN && e.propertyName === 'width') gnHome(); });
+function gnMini(on){
+  if (GN.classList.contains('mini') === on) return;
+  GN.classList.toggle('mini', on); GN.classList.add('sync'); const t0 = performance.now();
+  const step = () => { const cur = gnDrag ? gnDrag.cur : gnActive(); gnPlace(cur); if (performance.now() - t0 < 460) requestAnimationFrame(step); else GN.classList.remove('sync'); };
+  requestAnimationFrame(step);
+}
 let gnY = scrollY, gnTick = false;
 addEventListener('scroll', () => { if (gnTick) return; gnTick = true; requestAnimationFrame(() => { gnTick = false; const y = scrollY;
-  if (!gnDrag){ if (y > gnY + 6 && y > 80) GN.classList.add('mini'); else if (y < gnY - 6 || y < 40) GN.classList.remove('mini'); }
+  if (!gnDrag){ if (y > gnY + 6 && y > 80) gnMini(true); else if (y < gnY - 6 || y < 40) gnMini(false); }
   gnY = y; }); }, {passive: true});
 addEventListener('hashchange', () => setTimeout(gnHome, 30)); addEventListener('resize', gnHome); requestAnimationFrame(gnHome); setTimeout(gnHome, 300);
 /* network card bottom sheet */
@@ -2234,7 +2241,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261215231726';let busy=false;
+(function(){const BUILD='20261215231908';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
