@@ -1772,7 +1772,7 @@ const gnItems = () => [...GN.querySelectorAll(':scope>a,:scope>button')];
 function gnNearest(x){ let best = null, bd = 1e9; gnItems().forEach(el => { const d = Math.abs(el.offsetLeft + el.offsetWidth / 2 - x); if (d < bd){ bd = d; best = el; } }); return best; }
 function gnRender(){ const st = Math.min(Math.abs(GS.vx) / 2600, .28), sx = GS.s * (1 + st), sy = GS.s * (1 - st * .35);
   GI.style.width = GS.w.toFixed(1) + 'px'; GI.style.transform = `translateX(${(GS.x - GS.w / 2).toFixed(1)}px) scale(${sx.toFixed(3)},${sy.toFixed(3)})`; }
-function gnHot(){ const h = gnDrag ? gnNearest(GS.x) : null; gnItems().forEach(el => el.classList.toggle('hot', el === h));
+function gnHot(){ const h = gnDrag ? (gnDrag.moved ? gnNearest(GS.x) : gnDrag.tap) : null; gnItems().forEach(el => el.classList.toggle('hot', el === h));
   if (gnDrag && h && h !== gnDrag.cur){ gnDrag.cur = h; try { navigator.vibrate?.(6); } catch(_){} } }
 function gnStep(t){ const dt = GS.t ? Math.min(.032, (t - GS.t) / 1000) : .016; GS.t = t;
   const k = GS.k, c = 2 * Math.sqrt(k) * GS.z, ks = 520, cs = 2 * Math.sqrt(ks) * .48;
@@ -1797,11 +1797,11 @@ let gnDrag = null;
 GN.addEventListener('dragstart', e => e.preventDefault()); GN.querySelectorAll('a').forEach(a => a.setAttribute('draggable', 'false'));
 const gnAt = x => { const r = GN.getBoundingClientRect(); return document.elementFromPoint(Math.min(Math.max(x, r.left + 2), r.right - 2), r.top + r.height / 2)?.closest('#gnav a, #gnav button'); };
 GN.addEventListener('pointerdown', e => { const it = e.target.closest('a,button'); if (!it) return;
-  gnDrag = {id: e.pointerId, cur: it}; try { GN.setPointerCapture(e.pointerId); } catch(_){}
+  gnDrag = {id: e.pointerId, cur: it, tap: it, x0: e.clientX, moved: false}; try { GN.setPointerCapture(e.pointerId); } catch(_){}
   GN.classList.add('drag'); GI.classList.add('lift'); GS.k = 760; GS.z = .82; GS.ts = 1.16; gnMini(false); gnPlace(it); });
-GN.addEventListener('pointermove', e => { if (!gnDrag) return; const r = GN.getBoundingClientRect(), half = GS.tw / 2;
+GN.addEventListener('pointermove', e => { if (!gnDrag) return; if (!gnDrag.moved){ if (Math.abs(e.clientX - gnDrag.x0) < 8) return; gnDrag.moved = true; } const r = GN.getBoundingClientRect(), half = GS.tw / 2;
   GS.tx = Math.min(Math.max(e.clientX - r.left, half + 2), r.width - half - 2); gnGo(); });
-GN.addEventListener('pointerup', e => { if (!gnDrag) return; const el = gnDrag.cur; gnDrag = null; GN.classList.remove('drag'); GI.classList.remove('lift'); GS.k = 420; GS.z = .6; GS.ts = 1; gnHot(); gnPlace(el); gnGo(); GN._skip = true; setTimeout(() => GN._skip = false, 400); gnavAct(el); });
+GN.addEventListener('pointerup', e => { if (!gnDrag) return; const el = gnDrag.moved ? gnDrag.cur : gnDrag.tap; gnDrag = null; GN.classList.remove('drag'); GI.classList.remove('lift'); GS.k = 420; GS.z = .6; GS.ts = 1; gnHot(); gnPlace(el); gnGo(); GN._skip = true; setTimeout(() => GN._skip = false, 400); gnavAct(el); });
 GN.addEventListener('pointercancel', () => { gnDrag = null; GN.classList.remove('drag'); GI.classList.remove('lift'); GS.ts = 1; gnHot(); gnHome(); });
 GN.addEventListener('transitionend', e => { if (e.target === GN && e.propertyName === 'width') gnHome(); });
 function gnMini(on){
@@ -2362,7 +2362,7 @@ resetForm(); render(); loadFx(); buildChart(); refreshDaily(); fetchPrice(); sho
 </script>
 <script>
 /* pulse auto-update: checks version.json and reloads when a newer build is online */
-(function(){const BUILD='20261215232958';let busy=false;
+(function(){const BUILD='20261215233318';let busy=false;
 async function chk(){if(busy||location.protocol==='file:')return;busy=true;
 try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.json()).build;
 if(v&&v!==BUILD){location.replace(location.pathname+'?v='+v);return;}}}catch(e){}busy=false;}
